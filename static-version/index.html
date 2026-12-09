@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prince Patel | Designer &amp; Developer</title>
+  <meta name="description" content="Prince Patel — independent designer and developer crafting web experiences that perform.">
+  <meta name="theme-color" content="#0c0d10">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Fraunces:ital,opsz,wght@1,9..144,300;1,9..144,400&family=JetBrains+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ast" viewBox="0 0 100 100"><g stroke="currentColor" stroke-width="15" stroke-linecap="butt"><line x1="50" y1="2" x2="50" y2="98"/><line x1="8" y1="26" x2="92" y2="74"/><line x1="8" y1="74" x2="92" y2="26"/></g></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M7 6h2v12H7zM18 6v12l-8-6z" fill="currentColor"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M15 6h2v12h-2zM6 6v12l8-6z" fill="currentColor"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z" fill="currentColor"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m8 12 3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path d="M3 3h18v18H3z" fill="currentColor"/><path d="M7 10v7M7 7v.5M11 17v-7M11 13c0-2 1.2-3 2.6-3S16 11 16 13v4" stroke="var(--ink)" stroke-width="2" fill="none"/></symbol>
+</svg>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- ============ NAVIGATION ============ -->
+<header class="nav" id="nav">
+  <div class="nav__bar">
+    <div class="nav__start">
+      <a class="nav__logo" href="#home" aria-label="Home">
+        <span class="nav__logo-mark" data-bind="monogram">P</span><span data-bind="logoText">PRINCE</span>
+      </a>
+      <div class="nav__meta">
+        <div data-bind="studio">Portfolio</div>
+        <div class="nav__meta-sub" data-bind="tagline">Design and development</div>
+      </div>
+    </div>
+    <div class="nav__now" aria-live="polite">
+      <div class="nav__index pixel">01</div>
+      <div class="nav__count">/ 09</div>
+      <div class="nav__section"><div class="nav__section-name">Home</div></div>
+    </div>
+    <div class="nav__end">
+      <a class="nav__cta" href="#contact" data-href="bookingUrl">Book a call</a>
+      <div class="nav__percent pixel">000%</div>
+      <button class="nav__burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+        <span class="nav__burger-line"></span><span class="nav__burger-line"></span>
+      </button>
+    </div>
+  </div>
+  <div class="nav__ruler"><div class="nav__fill"></div></div>
+</header>
+
+<!-- ============ MENU ============ -->
+<div class="menu" id="menu" aria-hidden="true">
+  <div class="menu__inner">
+    <p class="menu__title mono">Index <span class="muted">· jump to a section</span></p>
+    <ol class="menu__list"></ol>
+    <div class="menu__side">
+      <a class="menu__cta" href="#contact">Book a call <svg><use href="#i-arrow"/></svg></a>
+      <a class="menu__mail mono" data-bind="email" data-href="mailto">hello@example.com</a>
+      <ul class="menu__socials mono"></ul>
+    </div>
+  </div>
+</div>
+
+<main id="main" class="page">
+
+  <!-- ============ 01 · HOME — 3D ROOM ============ -->
+  <section class="room" id="home" data-section="Home">
+    <h1 class="sr-only"><span data-bind="fullName">Prince Patel</span> — <span data-bind="role">designer and developer</span>, working worldwide</h1>
+    <div class="room__stage">
+      <div class="room__scene">
+        <div class="room__camera">
+
+          <div class="wall wall--back">
+            <div class="back__nav" aria-hidden="true"></div>
+            <div class="dots"></div>
+            <div class="stack-wrap"><div class="stack" data-stack aria-hidden="true"></div></div>
+          </div>
+
+          <div class="wall wall--ceiling" aria-hidden="true">
+            <div class="ceil__near">
+              <span class="wall-tag wall-tag--tl" data-bind="logoText">PRINCE</span>
+              <span class="wall-tag wall-tag--tr">Portfolio</span>
+              <div class="ceil__name stretch" data-bind="room.ceiling">PRINCE PATEL</div>
+            </div>
+            <div class="ceil__far">
+              <span class="wall-tag wall-tag--tl ink">Vol. 1</span>
+              <span class="wall-tag wall-tag--tr ink" data-bind="fullNameUpper">PRINCE PATEL</span>
+              <div class="ceil__far-text stretch" data-bind="room.ceilingFar">DESIGN + DEVELOPMENT</div>
+            </div>
+          </div>
+
+          <div class="wall wall--floor" aria-hidden="true"></div>
+
+          <div class="wall wall--left" aria-hidden="true">
+            <span class="wall-tag wall-tag--rot">(01) <span data-bind="logoText">PRINCE</span></span>
+            <span class="wall-tag wall-tag--rot2">Worldwide</span>
+            <div class="left__words"></div>
+          </div>
+
+          <div class="wall wall--right" aria-hidden="true">
+            <div class="right__panel right__panel--ink">
+              <span class="right__kicker"></span>
+              <span class="right__title stretch"></span>
+            </div>
+            <div class="right__panel right__panel--accent">
+              <span class="right__kicker"></span>
+              <span class="right__title stretch"></span>
+            </div>
+            <div class="right__poster">
+              <span class="wall-tag wall-tag--tl ink" data-bind="fullNameUpper">PRINCE PATEL</span>
+              <span class="wall-tag wall-tag--tr ink">Ch. 01</span>
+              <div class="right__words"></div>
+              <div class="right__photo" data-img="hero"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- After the camera reaches the back wall, this layer takes over -->
+      <div class="room__inside" aria-hidden="true">
+        <div class="dots"></div>
+        <div class="ring-scene">
+          <div class="ring-world">
+            <div class="stack-wrap"><div class="stack" data-stack></div></div>
+            <div class="ring-mover"><div class="ring"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="room__hint mono">Scroll to enter <svg><use href="#i-down"/></svg></div>
+    </div>
+  </section>
+
+  <!-- ============ 02 · TESTIMONIALS ============ -->
+  <section class="testimonials" id="testimonials" data-section="Testimonials">
+    <div class="band" aria-hidden="true"><div class="marquee"><div class="marquee__track" data-marquee="testimonialsMarquee"></div></div></div>
+    <h2 class="sr-only">Testimonials: what my clients say about me</h2>
+
+    <div class="container">
+      <div class="sec-bar">
+        <p class="label"><span class="k">(02)</span> Testimonials</p>
+        <p class="label">Click a name to cue</p>
+      </div>
+
+      <div class="tst__grid">
+        <aside class="tst__deck">
+          <div class="tst__screen">
+            <div class="tst__covers"></div>
+            <p class="tst__counter pixel"><b>01</b><span>/06</span></p>
+            <p class="tst__rec mono"><span class="tst__rec-dot"></span>Rec</p>
+          </div>
+          <div class="tst__now">
+            <p class="label muted">Now cued</p>
+            <h3 class="tst__now-name roll"><span>—</span></h3>
+            <p class="tst__now-role label muted roll"><span>—</span></p>
+            <p class="tst__now-line serif roll"><span>—</span></p>
+            <p class="tst__now-quote"></p>
+          </div>
+          <div class="tst__transport">
+            <button class="tbtn" type="button" data-t="prev" aria-label="Previous testimonial"><svg><use href="#i-prev"/></svg></button>
+            <button class="tbtn tbtn--play" type="button" data-t="play" aria-label="Play"><svg><use href="#i-play"/></svg></button>
+            <button class="tbtn" type="button" data-t="next" aria-label="Next testimonial"><svg><use href="#i-next"/></svg></button>
+            <span class="tst__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+        </aside>
+
+        <div class="tst__side">
+          <p class="tst__cols label muted"><span>No.</span><span>Client</span><span>Company</span><span class="hide-s">Rating</span><span class="hide-s">Link</span></p>
+          <ol class="tst__list"></ol>
+
+          <div class="tst__notes">
+            <p class="label">Liner notes <span class="muted">· two of them wrote it down</span></p>
+            <div class="tst__notes-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="label tst__rail-label">On record · <span data-count="testimonials">6</span> client stories</p>
+      <div class="tst__rail"></div>
+    </div>
+  </section>
+
+  <!-- ============ 03 · REVIEWS ============ -->
+  <section class="reviews" id="reviews" data-section="Reviews">
+    <div class="torn torn--top" aria-hidden="true"></div>
+    <div class="container">
+      <header class="reviews__head">
+        <h2 class="reviews__title" data-bind="reviews.title">Client reviews</h2>
+        <a class="reviews__link mono" href="#" data-href="reviews.link"><span data-bind="reviews.linkLabel">View all reviews</span> <svg><use href="#i-arrow"/></svg></a>
+      </header>
+      <div class="reviews__panel">
+        <div class="reviews__summary">
+          <p class="reviews__name"><span data-bind="fullName">Prince Patel</span> Reviews</p>
+          <p class="reviews__score"><b data-bind="reviews.score">5.0</b> <span class="stars"></span> <span class="reviews__count"></span></p>
+        </div>
+        <div class="reviews__cards"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 · WORK ============ -->
+  <section class="work" id="work" data-section="Selected work">
+    <div class="work__stage">
+      <div class="dots"></div>
+      <div class="work__rail work__rail--left" aria-hidden="true"><div class="work__rail-inner"></div></div>
+      <div class="work__center">
+        <div class="work__head">
+          <h2 class="label"><svg class="ast ast--sm"><use href="#i-ast"/></svg> <span class="k">(03)</span> Selected work</h2>
+          <p class="work__count pixel"><b>01</b><span>/08</span></p>
+        </div>
+        <div class="work__ticks"></div>
+        <a class="work__frame" href="#">
+          <div class="work__shots"></div>
+          <span class="corner corner--tl"></span><span class="corner corner--tr"></span><span class="corner corner--bl"></span><span class="corner corner--br"></span>
+        </a>
+        <div class="work__title" aria-live="polite"><div class="work__reel"></div></div>
+        <p class="work__meta mono"><span class="work__tags"></span><span class="work__year"></span></p>
+      </div>
+      <div class="work__rail work__rail--right" aria-hidden="true"><div class="work__rail-inner"></div></div>
+    </div>
+  </section>
+
+  <!-- ============ 05 · PRICING ============ -->
+  <section class="pricing" id="pricing" data-section="Pricing">
+    <div class="container">
+      <div class="sec-bar sec-bar--3">
+        <p class="label"><span class="k">(04)</span> Pricing</p>
+        <p class="label"><span data-bind="fullNameUpper">PRINCE PATEL</span> presents</p>
+        <p class="label">Live, worldwide</p>
+      </div>
+
+      <p class="pricing__event" data-reveal>Main event <i>·</i> Two packages <i>·</i> One winner: <em>you</em></p>
+
+      <div class="pricing__poster">
+        <div class="corner-card corner-card--left" data-reveal="left">
+          <p class="label muted">Left corner</p>
+          <h3 class="corner-card__name" data-pricing="left.name"></h3>
+          <p class="corner-card__quote serif" data-pricing="left.quote"></p>
+          <a class="pill" href="#contact" data-pick="left">Pick this corner</a>
+        </div>
+        <figure class="pricing__photo" data-reveal="up">
+          <div class="pricing__photo-art" data-img="pricing"></div>
+          <span class="vs">VS</span>
+          <figcaption class="label">Ring announcer: <span data-bind="fullNameUpper">PRINCE PATEL</span><br><span class="muted">5.0 rating · worldwide</span></figcaption>
+        </figure>
+        <div class="corner-card corner-card--right" data-reveal="right">
+          <p class="label muted">Right corner</p>
+          <h3 class="corner-card__name accent" data-pricing="right.name"></h3>
+          <p class="corner-card__quote serif" data-pricing="right.quote"></p>
+          <a class="pill" href="#contact" data-pick="right">Pick this corner</a>
+        </div>
+      </div>
+
+      <div class="compare">
+        <h2 class="compare__badge mono">Compare packages</h2>
+        <div class="compare__rows"></div>
+        <p class="label compare__both-label">Both packages include</p>
+        <ul class="compare__chips"></ul>
+      </div>
+
+      <div class="pricing__foot">
+        <p class="label"><span class="boxed">Undercard</span> <span data-pricing="undercard"></span> <span class="accent-t">on request</span></p>
+        <p class="pricing__quote serif">“<span data-pricing="quote"></span>”</p>
+        <a class="btn btn--accent" href="#contact">Check availability <svg><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 06 · PROCESS ============ -->
+  <section class="process" id="process" data-section="Process">
+    <div class="process__stage">
+      <div class="container process__container">
+        <div class="process__bar">
+          <p class="label"><span class="k">(05)</span> Process <svg class="ast ast--sm"><use href="#i-ast"/></svg> Launch sequence</p>
+          <p class="label muted">Mission control · worldwide <span class="process__clock pixel accent-t">T−00:10</span></p>
+          <p class="label process__status"><span class="process__status-dot"></span><span class="process__status-text">Standing by · Mechanism open</span></p>
+        </div>
+
+        <div class="process__grid">
+          <div class="process__go">
+            <p class="label"><span>Flight director</span><span>Ch. 06</span></p>
+            <div class="process__go-word">GO</div>
+            <div class="process__go-photo" data-img="process"></div>
+            <div class="process__go-quote">
+              <p class="label accent-t"><span data-bind="initialName">P. PATEL</span></p>
+              <p class="serif">“<span data-bind="processQuote"></span>”</p>
+            </div>
+          </div>
+
+          <div class="process__panel">
+            <div class="process__t pixel"><span class="process__t-pre">T−</span><span class="process__t-num">04</span></div>
+            <h2 class="process__h">Four checks.<br>Then <em>liftoff.</em></h2>
+            <ol class="process__steps"></ol>
+            <div class="process__progress"><span></span></div>
+            <div class="process__panel-foot">
+              <p class="label"><svg class="i-sm accent-t"><use href="#i-down"/></svg> Scroll to launch</p>
+              <a class="btn btn--line btn--sm" href="#contact">Check availability <svg><use href="#i-arrow"/></svg></a>
+            </div>
+          </div>
+
+          <div class="process__pad">
+            <p class="process__alt label">Alt <span class="pixel accent-t">000</span></p>
+            <div class="process__ruler"></div>
+            <div class="process__launch-word">LAUNCH</div>
+            <div class="rocket">
+              <svg viewBox="0 0 200 420" aria-hidden="true">
+                <defs>
+                  <linearGradient id="rk-body" x1="0" x2="1"><stop offset="0" stop-color="#9aa0a6"/><stop offset=".45" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9bec4"/></linearGradient>
+                  <linearGradient id="rk-flame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient>
+                </defs>
+                <g class="rocket__flame"><path d="M78 318 C 72 360, 92 400, 100 418 C 108 400, 128 360, 122 318 Z" fill="url(#rk-flame)"/></g>
+                <path d="M100 18 C 150 70, 158 170, 150 300 L 50 300 C 42 170, 50 70, 100 18 Z" fill="url(#rk-body)" stroke="#16181d" stroke-width="4"/>
+                <path d="M100 18 C 118 36, 130 56, 137 80 L 63 80 C 70 56, 82 36, 100 18 Z" fill="var(--accent)" stroke="#16181d" stroke-width="4"/>
+                <circle cx="100" cy="150" r="27" fill="#16181d"/><circle cx="100" cy="150" r="19" fill="#2c3a4a" stroke="var(--accent)" stroke-width="4"/><circle cx="93" cy="143" r="5" fill="#fff" opacity=".7"/>
+                <path d="M54 220 L 14 290 L 14 330 L 54 300 Z" fill="#16181d"/><path d="M146 220 L 186 290 L 186 330 L 146 300 Z" fill="#16181d"/>
+                <path d="M56 238 L 24 292 L 24 312 L 56 290 Z" fill="var(--accent)"/><path d="M144 238 L 176 292 L 176 312 L 144 290 Z" fill="var(--accent)"/>
+                <rect x="70" y="300" width="60" height="22" rx="4" fill="#16181d"/>
+                <path d="M100 196 L 100 296" stroke="#16181d" stroke-width="3" stroke-dasharray="6 6"/>
+                <circle cx="80" cy="96" r="3" fill="#16181d"/><circle cx="120" cy="96" r="3" fill="#16181d"/><circle cx="66" cy="250" r="3" fill="#16181d"/><circle cx="134" cy="250" r="3" fill="#16181d"/>
+              </svg>
+            </div>
+            <p class="process__pad-label label">Pad 06 · Worldwide</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 07 · RECOGNITION ============ -->
+  <section class="recognition" id="recognition" data-section="Recognition">
+    <div class="container">
+      <div class="sec-bar sec-bar--4 sec-bar--paper">
+        <p class="label"><span class="k">(06)</span> Recognition</p>
+        <p class="label muted" data-bind="recognition.kicker">Proof, not adjectives</p>
+        <p class="label muted" data-bind="recognition.summary">5 platforms · rated 5.0</p>
+        <p class="label muted ta-r">Working worldwide<br>since <span data-bind="since">2021</span></p>
+      </div>
+    </div>
+    <div class="rec__hero">
+      <h2 class="rec__word" data-split></h2>
+      <div class="rec__photo" data-img="recognition"></div>
+      <svg class="ast ast--spin rec__ast"><use href="#i-ast"/></svg>
+      <ul class="rec__badges"></ul>
+    </div>
+    <div class="torn torn--bottom" aria-hidden="true"></div>
+    <div class="rec__stats"></div>
+    <div class="container rec__foot">
+      <p class="rec__quote serif" data-bind="recognition.quote"></p>
+      <a class="btn btn--line" href="#contact">Check availability <svg><use href="#i-arrow"/></svg></a>
+    </div>
+  </section>
+
+  <!-- ============ 08 · CONTACT ============ -->
+  <section class="contact" id="contact" data-section="Contact">
+    <div class="container">
+      <div class="sec-bar sec-bar--3">
+        <p class="label"><span class="k">(07)</span> Contact</p>
+        <p class="label">Reach out and connect</p>
+        <p class="label">Available for projects</p>
+      </div>
+      <h2 class="contact__title"><span class="contact__title-text">Drop me a line</span><svg class="ast ast--spin"><use href="#i-ast"/></svg></h2>
+
+      <div class="contact__grid">
+        <figure class="contact__media">
+          <div class="contact__card">
+            <span class="contact__tag mono">Video presentation</span>
+            <div class="contact__art" data-img="contact"></div>
+            <a class="contact__play" href="#" data-href="video" aria-label="Watch the video"><svg><use href="#i-play"/></svg></a>
+            <span class="contact__press mono">Press play</span>
+          </div>
+          <figcaption class="label"><span>Fig. 1 · <span data-bind="fullNameUpper">PRINCE PATEL</span>, <span data-bind="role">Designer &amp; developer</span></span><a class="contact__yt" href="#" data-href="video">Watch on YouTube <svg><use href="#i-arrow"/></svg></a></figcaption>
+        </figure>
+
+        <form class="brief" novalidate>
+          <div class="brief__head">
+            <p class="label">The brief · six lines</p>
+            <p class="label"><span class="brief__filled pixel">00/06</span> <span class="muted">filled</span></p>
+          </div>
+          <div class="brief__progress"><span></span></div>
+
+          <label class="brief__line"><span class="brief__n pixel">01</span><span class="brief__l label">Name</span><input name="name" type="text" placeholder="Your name" autocomplete="name" required></label>
+          <label class="brief__line"><span class="brief__n pixel">02</span><span class="brief__l label">Phone</span><input name="phone" type="tel" placeholder="Your phone" autocomplete="tel"></label>
+          <label class="brief__line"><span class="brief__n pixel">03</span><span class="brief__l label">Email</span><input name="email" type="email" placeholder="Your email" autocomplete="email" required></label>
+          <label class="brief__line"><span class="brief__n pixel">04</span><span class="brief__l label">Based in</span><input name="location" type="text" placeholder="Where are you based?" autocomplete="country-name"></label>
+          <div class="brief__line brief__line--chips" role="group" aria-label="Budget"><span class="brief__n pixel">05</span><span class="brief__l label">Budget</span><div class="brief__chips"></div></div>
+          <label class="brief__line brief__line--msg"><span class="brief__n pixel">06</span><span class="brief__l label">Message</span><textarea name="message" rows="3" placeholder="Your message" required></textarea></label>
+
+          <p class="brief__error mono" role="alert"></p>
+          <button class="bigbtn bigbtn--accent" type="submit">Check availability <svg><use href="#i-arrow"/></svg></button>
+          <a class="bigbtn bigbtn--paper" href="#contact" data-href="bookingUrl">Book a call <svg><use href="#i-arrow"/></svg></a>
+
+          <div class="brief__done" aria-live="polite">
+            <p class="label accent-t">The brief · 06/06</p>
+            <p class="brief__done-title">Thank you!</p>
+            <p>Your message has been received. I'll get back to you by email.</p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ 09 · FOOTER ============ -->
+<footer class="footer" id="footer" data-section="Footer">
+  <div class="footer__marquee" aria-hidden="true"><div class="marquee"><div class="marquee__track marquee__track--slow" data-marquee="footerMarquee" data-outline></div></div></div>
+  <div class="footer__bar container">
+    <nav class="footer__links mono" aria-label="Footer"></nav>
+    <p class="mono muted">© <span data-year></span> <span data-bind="fullNameUpper">PRINCE PATEL</span></p>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="js/content.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
