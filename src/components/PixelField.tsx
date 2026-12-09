@@ -35,7 +35,7 @@ export function PixelField({
     let prevBox: [number, number, number, number] | null = null;
     let I = new Float32Array(0);
     const active = new Set<number>();
-    let accent = "#c6f135";
+    let accent = "#670e10";
     let paper = "#e9ecf1";
 
     const size = () => {

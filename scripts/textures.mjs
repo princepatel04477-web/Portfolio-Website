@@ -80,7 +80,7 @@ for (const f of fs.readdirSync("public/tex")) console.log(f, fs.statSync("public
 
 // ---- rocket (pre-rendered: detailed vector paths are slow to rasterize the first time) ----
 const css = fs.readFileSync("src/app/globals.css", "utf8");
-const ACCENT = (css.match(/--accent:\s*(#[0-9a-fA-F]{6})/) || [, "#c6f135"])[1];
+const ACCENT = (css.match(/--accent:\s*(#[0-9a-fA-F]{6})/) || [, "#670e10"])[1];
 const body = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 420" width="400" height="840">
   <defs><linearGradient id="b" x1="0" x2="1"><stop offset="0" stop-color="#9aa0a6"/><stop offset=".45" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9bec4"/></linearGradient></defs>
   <path d="M100 18 C 150 70, 158 170, 150 300 L 50 300 C 42 170, 50 70, 100 18 Z" fill="url(#b)" stroke="#16181d" stroke-width="4"/>
