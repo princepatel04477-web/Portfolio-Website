@@ -54,7 +54,7 @@ export const site = {
     { type: "stat", kicker: "In production", big: "10+", title: "Live websites", sub: "Vercel · Cloudflare", tone: "ink" },
     { type: "work", kicker: "B2B export", title: "Shiveshwar Textiles", sub: "Surat → Europe", image: "/work/shivehswar_textiles.jpg" },
     { type: "text", kicker: "AI / ML", title: "LLMs, pipelines & automation", sub: "Python · Ollama · Fine-tuning", tone: "accent" },
-    { type: "work", kicker: "Fintech", title: "TRADEX", sub: "AI forex intelligence", image: "/work/tradex_thumbnail.jpg" },
+    { type: "work", kicker: "AI & automation", title: "Civara Jewels", sub: "150+ CAD AI photoshoots", image: "/work/civara_thumbnail.jpg" },
   ],
 
   /* ---------------- TESTIMONIALS ---------------- */
@@ -93,7 +93,6 @@ export const site = {
      Leave "" to show the screenshot only. */
   projects: [
     { title: "STE 2026", headline: "Website, exhibitor portal and back-office tooling for a 179-exhibitor textile trade show.", tags: "Client website · Next.js · GSAP", year: 2026, url: "https://stesurat.com", image: "/work/ste_thumbnail.jpg", video: "/work/video/ste.mp4", colors: ["#1a1408", "#d9a441"] },
-    { title: "TRADEX", headline: "An AI/ML forex intelligence and paper-trading platform.", tags: "Fintech · AI/ML · Next.js", year: 2026, url: "https://tradex-main.vercel.app", image: "/work/tradex_thumbnail.jpg", video: "", colors: ["#051311", "#10b981"] },
     { title: "Trivoxa Group", headline: "Corporate site for an import/export group, built around a morphing 3D object.", tags: "Client website · Three.js", year: 2026, url: "https://trivoxagroup.com/", image: "/work/trivoxa_thumbnail.jpg", video: "/work/video/trivoxa.mp4", colors: ["#0b1020", "#7aa2ff"] },
     { title: "Civara Jewels", headline: "Luxury jewellery storefront with an in-house admin and a 150+ CAD AI photoshoot pipeline.", tags: "AI & automation · Next.js", year: 2026, url: "https://civara-jewels.vercel.app", image: "/work/civara_thumbnail.jpg", video: "/work/video/civara.mp4", colors: ["#1a1020", "#e2b4ff"] },
     { title: "NiftyPulse", headline: "Indian stock-market analytics with live indices, heatmaps and dual LLM insights.", tags: "Fintech · FastAPI · Supabase", year: 2026, url: "https://root-six-gamma.vercel.app", image: "/work/nifty-pulse.jpg", video: "/work/video/nifty-pulse.mp4", colors: ["#081018", "#22d3ee"] },
@@ -119,7 +118,7 @@ export const site = {
       { label: "What you get", left: "Design, prototype and a production build", right: "A working AI pipeline, deployed and documented" },
       { label: "Included", left: "Landing pages, business sites, design systems", right: "LLM integration, fine-tuning, workflow automation" },
       { label: "Stack", left: "React · Next.js · TypeScript · Tailwind · GSAP", right: "Python · FastAPI · Ollama · LM Studio" },
-      { label: "Proof", left: "STE 2026 · Manasvi Fashion · Shiveshwar Textiles", right: "TRADEX · NiftyPulse · Civara AI photoshoot pipeline" },
+      { label: "Proof", left: "STE 2026 · Manasvi Fashion · Shiveshwar Textiles", right: "NiftyPulse · Civara AI photoshoot pipeline · Varunya content engine" },
     ],
     both: ["Responsive design", "Performance focus", "Conversion optimisation", "Vercel / Cloudflare deploy", "Ongoing support"],
     undercard: "Graphic · Visual · Social media design",
