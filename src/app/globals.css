@@ -863,7 +863,7 @@ body:not(.nav-live) .nav:not(.nav--clone) { opacity: 0; transform: translateY(-1
   .nav__index { font-size: 20px; }
   .nav__now { min-width: 0; justify-content: center; }
   .nav__section { flex: 1; min-width: 0; height: 28px; }
-  .nav__section-name { font-size: 26px; line-height: 28px; overflow: hidden; text-overflow: ellipsis; }
+  .nav__section-name { font-size: 22px; line-height: 28px; overflow: hidden; text-overflow: ellipsis; }
   .nav__percent { font-size: 14px; }
   .nav__bar { grid-template-columns: auto 1fr auto; }
   .menu__inner { grid-template-columns: 1fr; }
@@ -891,6 +891,7 @@ body:not(.nav-live) .nav:not(.nav--clone) { opacity: 0; transform: translateY(-1
   .process__bar > :nth-child(2), .process__bar > :last-child { justify-content: flex-start; }
   .pstep__text { font-size: 13px; }
   .rec__badges { display: none; }
+  .rec__word { font-size: 21vw; } /* the 110px floor overflowed "FOUNDER" on phones */
   .rec__foot { flex-direction: column; align-items: flex-start; }
   .brief__line { grid-template-columns: 34px 1fr; }
   .brief__l { display: none; }

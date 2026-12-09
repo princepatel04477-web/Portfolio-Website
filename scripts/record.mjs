@@ -1,9 +1,10 @@
-// Records a scroll-through video of every live project in src/content/site.ts.
-// Each site is opened in Chrome (GPU on), left to finish its preloader, then scrolled
-// with real wheel input while the frames are captured. ffmpeg turns them into an mp4.
+// Records a smooth 60fps scroll-through video of every live project in src/content/site.ts.
+// Frame-by-frame: the page's clock (rAF, performance.now, Date.now, CSS animations) is frozen
+// and advanced by exactly 1/60 s per captured frame, so heavy sites that render slowly still
+// come out perfectly smooth. Each frame: scroll a small step, advance the clock, screenshot.
 // Usage: node scripts/record.mjs            → all live projects (sites behind a login make poor videos: pass slugs)
-//        node scripts/record.mjs ste tradex → only these (slug = image name without _thumbnail)
-// Output: public/work/video/<slug>.mp4 (1280x800, H.264, no audio)
+//        node scripts/record.mjs ste varunya → only these (slug = image name without _thumbnail)
+// Output: public/work/video/<slug>.mp4 (1280x800, 60fps, H.264, no audio)
 import { chromium } from "playwright-core";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -12,7 +13,9 @@ import path from "node:path";
 
 const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const OUT = "public/work/video";
-const SCROLL_MS = 11000; // time spent scrolling
+const FPS = 60;
+const HOLD_S = 1;      // still frames on the hero before scrolling, and at the end
+const SCROLL_S = 12;   // time spent scrolling
 const MAX_SCROLL = 7000; // px; long pages are cut off here
 
 const src = fs.readFileSync("src/content/site.ts", "utf8");
@@ -20,6 +23,24 @@ const only = process.argv.slice(2);
 const projects = [...src.matchAll(/\{ title: "([^"]+)",[^\n]*?url: "([^"]+)", image: "\/work\/([^".]+)\.\w+"/g)]
   .map(m => ({ title: m[1], url: m[2], slug: m[3].replace(/_thumbnail$/, "") }))
   .filter(p => p.url.startsWith("http") && (!only.length || only.includes(p.slug)));
+
+// Runs before any page script. Time passes normally until __freeze(); after that it only
+// moves when __step(ms) is called, which also runs the queued animation-frame callbacks.
+const clock = () => {
+  const realNow = performance.now.bind(performance), realDate = Date.now, realRAF = requestAnimationFrame.bind(window), realCAF = cancelAnimationFrame.bind(window);
+  let frozen = false, t = 0, t0 = 0, d0 = 0, id = 1e6;
+  const q = new Map();
+  performance.now = () => (frozen ? t : realNow());
+  Date.now = () => (frozen ? d0 + (t - t0) : realDate());
+  window.requestAnimationFrame = cb => { if (!frozen) return realRAF(cb); q.set(++id, cb); return id; };
+  window.cancelAnimationFrame = n => { q.delete(n); realCAF(n); };
+  window.__freeze = () => { t = t0 = realNow(); d0 = realDate(); frozen = true; };
+  window.__step = ms => {
+    t += ms;
+    const cbs = [...q.values()]; q.clear();
+    for (const cb of cbs) { try { cb(t); } catch {} }
+  };
+};
 
 fs.mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({
@@ -31,17 +52,9 @@ const browser = await chromium.launch({
 for (const p of projects) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `rec-${p.slug}-`));
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  await ctx.addInitScript(clock);
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
-  const frames = [];
-  let recording = false;
-  cdp.on("Page.screencastFrame", f => {
-    cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
-    if (!recording) return;
-    const file = path.join(tmp, `${String(frames.length).padStart(5, "0")}.jpg`);
-    fs.writeFileSync(file, Buffer.from(f.data, "base64"));
-    frames.push({ file, t: f.metadata.timestamp });
-  });
 
   let loaded = false;
   for (let a = 1; a <= 3 && !loaded; a++) {
@@ -51,42 +64,35 @@ for (const p of projects) {
   if (!loaded) { await ctx.close(); continue; }
 
   await page.mouse.move(720, 450);
-  await page.waitForTimeout(4500); // preloaders and intro animations
-  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 88, maxWidth: 1440, maxHeight: 900, everyNthFrame: 1 });
-  recording = true;
-  await page.waitForTimeout(1200); // hold on the hero
-
+  await page.waitForTimeout(8000); // preloaders and intro animations, in real time
   const total = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
   const dist = total > 800 ? Math.min(total, MAX_SCROLL) : 3000; // scroll-jacked pages still get wheel input
-  // time-based: heavy pages make each wheel call slow, so scroll toward where we should be by now
-  const t0 = Date.now();
-  let done = 0;
-  for (;;) {
-    const k = Math.min(1, (Date.now() - t0) / SCROLL_MS);
+
+  await page.evaluate(() => window.__freeze());
+  await cdp.send("Animation.enable");
+  const hold = HOLD_S * FPS, scroll = SCROLL_S * FPS, n = hold * 2 + scroll;
+  let done = 0, rate = 0.15, t0 = Date.now();
+  await cdp.send("Animation.setPlaybackRate", { playbackRate: rate });
+  for (let i = 0; i < n; i++) {
+    const k = Math.min(1, Math.max(0, (i - hold) / scroll));
     const target = (dist * (1 - Math.cos(Math.PI * k))) / 2; // ease in and out
-    if (target - done >= 1) { await page.mouse.wheel(0, target - done); done = target; }
-    if (k >= 1) break;
-    await page.waitForTimeout(16);
+    if (target - done >= 0.5) { await page.mouse.wheel(0, target - done); done = target; }
+    await page.evaluate(ms => window.__step(ms), 1000 / FPS);
+    await page.screenshot({ path: path.join(tmp, `${String(i).padStart(5, "0")}.jpg`), type: "jpeg", quality: 90 });
+    // CSS animations run on the real clock: slow them to match the real time each frame takes
+    if (i % 30 === 29) {
+      const msPerFrame = (Date.now() - t0) / 30; t0 = Date.now();
+      const r = Math.min(1, Math.max(0.02, 1000 / FPS / msPerFrame));
+      if (Math.abs(r - rate) > 0.01) { rate = r; await cdp.send("Animation.setPlaybackRate", { playbackRate: rate }).catch(() => {}); }
+    }
   }
-  await page.waitForTimeout(1500);
-  recording = false;
-  await cdp.send("Page.stopScreencast").catch(() => {});
   await ctx.close();
 
-  if (frames.length < 10) { console.log(`${p.slug}: only ${frames.length} frames, skipped`); continue; }
-  // frames arrive only when the page repaints, so each one is held until the next
-  const list = ["ffconcat version 1.0"];
-  frames.forEach((f, i) => {
-    const d = i < frames.length - 1 ? Math.max(0.001, frames[i + 1].t - f.t) : 0.5;
-    list.push(`file '${f.file.replace(/\\/g, "/")}'`, `duration ${d.toFixed(4)}`);
-  });
-  list.push(`file '${frames.at(-1).file.replace(/\\/g, "/")}'`);
-  fs.writeFileSync(path.join(tmp, "list.txt"), list.join("\n"));
   const out = `${OUT}/${p.slug}.mp4`;
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", path.join(tmp, "list.txt"),
-    "-vf", "fps=30,scale=1280:800:flags=lanczos,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "30",
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", path.join(tmp, "%05d.jpg"),
+    "-vf", "scale=1280:800:flags=lanczos,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "30",
     "-movflags", "+faststart", "-an", out]);
   fs.rmSync(tmp, { recursive: true, force: true });
-  console.log(`${p.slug}: ${frames.length} frames → ${out} (${(fs.statSync(out).size / 1e6).toFixed(2)} MB)`);
+  console.log(`${p.slug}: ${n} frames → ${out} (${(fs.statSync(out).size / 1e6).toFixed(2)} MB)`);
 }
 await browser.close();
