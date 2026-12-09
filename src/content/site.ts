@@ -88,24 +88,25 @@ export const site = {
     ],
   },
 
-  /* ---------------- WORK ---------------- */
+  /* ---------------- WORK ----------------
+     video: scroll-through recording shown in the centre frame (node scripts/record.mjs <slug>).
+     Leave "" to show the screenshot only. */
   projects: [
-    { title: "STE 2026", headline: "Website, exhibitor portal and back-office tooling for a 179-exhibitor textile trade show.", tags: "Client website · Next.js · GSAP", year: 2026, url: "https://stesurat.com", image: "/work/ste_thumbnail.jpg", colors: ["#1a1408", "#d9a441"] },
-    { title: "TRADEX", headline: "An AI/ML forex intelligence and paper-trading platform.", tags: "Fintech · AI/ML · Next.js", year: 2026, url: "https://tradex-main.vercel.app", image: "/work/tradex_thumbnail.jpg", colors: ["#051311", "#10b981"] },
-    { title: "Trivoxa Group", headline: "Corporate site for an import/export group, built around a morphing 3D object.", tags: "Client website · Three.js", year: 2026, url: "https://trivoxa-group.pages.dev", image: "/work/trivoxa_thumbnail.jpg", colors: ["#0b1020", "#7aa2ff"] },
-    { title: "Aqualite", headline: "A high-motion footwear storefront with a Seller Central-style admin dashboard.", tags: "E-commerce · React · GSAP", year: 2026, url: "https://aqualite.aqualite.workers.dev", image: "/work/aqualite_thumbnail.jpg", colors: ["#04202a", "#38bdf8"] },
-    { title: "Civara Jewels", headline: "Luxury jewellery storefront with an in-house admin and a 150+ CAD AI photoshoot pipeline.", tags: "AI & automation · Next.js", year: 2026, url: "https://civara-jewels.vercel.app", image: "/work/civara_thumbnail.jpg", colors: ["#1a1020", "#e2b4ff"] },
-    { title: "NiftyPulse", headline: "Indian stock-market analytics with live indices, heatmaps and dual LLM insights.", tags: "Fintech · FastAPI · Supabase", year: 2026, url: "https://root-six-gamma.vercel.app", image: "/work/nifty-pulse.jpg", colors: ["#081018", "#22d3ee"] },
-    { title: "Varunya", headline: "My AI and digital agency: website, Void Obsidian brand system and content engine.", tags: "Agency · React · GSAP", year: 2026, url: "https://varunyatechnologies.com/", image: "/work/varunya_thumbnail.jpg", colors: ["#0a0a0c", "#c5a880"] },
-    { title: "Manasvi Fashion", headline: "An e-commerce store for Indian ethnic wear with boutique motion and admin.", tags: "E-commerce · Next.js · Supabase", year: 2026, url: "https://manasvifashionsurat.com/", image: "/work/manasvi_thumbnail.jpg", colors: ["#2a0a14", "#f472b6"] },
-    { title: "Shiveshwar", headline: "A B2B export site presenting a Surat fabric manufacturer to European buyers.", tags: "Client website · GSAP", year: 2026, url: "https://www.shiveshwartextiles.com/", image: "/work/shivehswar_textiles.jpg", colors: ["#0f1a12", "#86efac"] },
-    { title: "Maa Sheetla", headline: "A dual-brand textile site on a custom image system and zero-cost form backend.", tags: "Client website · Vanilla JS", year: 2026, url: "https://maa-sheetla.pages.dev", image: "/work/sunrise_thumbnail.jpg", colors: ["#1f1405", "#fbbf24"] },
-    { title: "Aurelia", headline: "A cinematic, 3D-driven concept for a luxury jewellery store.", tags: "Concept · Three.js · R3F", year: 2026, url: "https://aurelia-sandy-five.vercel.app", image: "/work/aurelia_thumbnail.jpg", colors: ["#140f05", "#facc15"] },
-    { title: "Arvex Pharma", headline: "A light-themed B2B prototype for a pharmaceutical exporter.", tags: "Concept · Next.js 15", year: 2026, url: "https://arvex-pharma.pages.dev", image: "/work/arvex_thumbnail.jpg", colors: ["#06141f", "#60a5fa"] },
-    { title: "CafeOS", headline: "Multi-tenant QR ordering for cafés, with panels for platform, owners and staff.", tags: "Product · In development", year: 2026, url: "#work", image: "/work/cafeos_thumbnail.jpg", colors: ["#1a0f08", "#fb923c"] },
-    { title: "School Store", headline: "A school-uniform store with a native Android app and size recommendations.", tags: "Product · In development", year: 2026, url: "#work", image: "/work/schoolstore_thumbnail.jpg", colors: ["#0b1324", "#818cf8"] },
-    { title: "Sift", headline: "Files by Google, rebuilt for the modern Windows desktop.", tags: "Desktop app · In development", year: 2026, url: "#work", image: "/work/sift_thumbnail.jpg", colors: ["#0d1117", "#a3e635"] },
-    { title: "Nuvent", headline: "Event management software built under Varunya Technologies.", tags: "Product · In development", year: 2026, url: "#work", image: "/work/nuvent_thumbnail.jpg", colors: ["#140b1f", "#c084fc"] },
+    { title: "STE 2026", headline: "Website, exhibitor portal and back-office tooling for a 179-exhibitor textile trade show.", tags: "Client website · Next.js · GSAP", year: 2026, url: "https://stesurat.com", image: "/work/ste_thumbnail.jpg", video: "/work/video/ste.mp4", colors: ["#1a1408", "#d9a441"] },
+    { title: "TRADEX", headline: "An AI/ML forex intelligence and paper-trading platform.", tags: "Fintech · AI/ML · Next.js", year: 2026, url: "https://tradex-main.vercel.app", image: "/work/tradex_thumbnail.jpg", video: "", colors: ["#051311", "#10b981"] },
+    { title: "Trivoxa Group", headline: "Corporate site for an import/export group, built around a morphing 3D object.", tags: "Client website · Three.js", year: 2026, url: "https://trivoxa-group.pages.dev", image: "/work/trivoxa_thumbnail.jpg", video: "", colors: ["#0b1020", "#7aa2ff"] },
+    { title: "Civara Jewels", headline: "Luxury jewellery storefront with an in-house admin and a 150+ CAD AI photoshoot pipeline.", tags: "AI & automation · Next.js", year: 2026, url: "https://civara-jewels.vercel.app", image: "/work/civara_thumbnail.jpg", video: "", colors: ["#1a1020", "#e2b4ff"] },
+    { title: "NiftyPulse", headline: "Indian stock-market analytics with live indices, heatmaps and dual LLM insights.", tags: "Fintech · FastAPI · Supabase", year: 2026, url: "https://root-six-gamma.vercel.app", image: "/work/nifty-pulse.jpg", video: "", colors: ["#081018", "#22d3ee"] },
+    { title: "Varunya", headline: "My AI and digital agency: website, Void Obsidian brand system and content engine.", tags: "Agency · React · GSAP", year: 2026, url: "https://varunyatechnologies.com/", image: "/work/varunya_thumbnail.jpg", video: "", colors: ["#0a0a0c", "#c5a880"] },
+    { title: "Manasvi Fashion", headline: "An e-commerce store for Indian ethnic wear with boutique motion and admin.", tags: "E-commerce · Next.js · Supabase", year: 2026, url: "https://manasvifashionsurat.com/", image: "/work/manasvi_thumbnail.jpg", video: "", colors: ["#2a0a14", "#f472b6"] },
+    { title: "Shiveshwar", headline: "A B2B export site presenting a Surat fabric manufacturer to European buyers.", tags: "Client website · GSAP", year: 2026, url: "https://www.shiveshwartextiles.com/", image: "/work/shivehswar_textiles.jpg", video: "", colors: ["#0f1a12", "#86efac"] },
+    { title: "Maa Sheetla", headline: "A dual-brand textile site on a custom image system and zero-cost form backend.", tags: "Client website · Vanilla JS", year: 2026, url: "https://maa-sheetla.pages.dev", image: "/work/sunrise_thumbnail.jpg", video: "", colors: ["#1f1405", "#fbbf24"] },
+    { title: "Aurelia", headline: "A cinematic, 3D-driven concept for a luxury jewellery store.", tags: "Concept · Three.js · R3F", year: 2026, url: "https://aurelia-sandy-five.vercel.app", image: "/work/aurelia_thumbnail.jpg", video: "", colors: ["#140f05", "#facc15"] },
+    { title: "Arvex Pharma", headline: "A light-themed B2B prototype for a pharmaceutical exporter.", tags: "Concept · Next.js 15", year: 2026, url: "https://arvex-pharma.pages.dev", image: "/work/arvex_thumbnail.jpg", video: "", colors: ["#06141f", "#60a5fa"] },
+    { title: "CafeOS", headline: "Multi-tenant QR ordering for cafés, with panels for platform, owners and staff.", tags: "Product · In development", year: 2026, url: "#work", image: "/work/cafeos_thumbnail.jpg", video: "", colors: ["#1a0f08", "#fb923c"] },
+    { title: "School Store", headline: "A school-uniform store with a native Android app and size recommendations.", tags: "Product · In development", year: 2026, url: "#work", image: "/work/schoolstore_thumbnail.jpg", video: "", colors: ["#0b1324", "#818cf8"] },
+    { title: "Sift", headline: "Files by Google, rebuilt for the modern Windows desktop.", tags: "Desktop app · In development", year: 2026, url: "#work", image: "/work/sift_thumbnail.jpg", video: "", colors: ["#0d1117", "#a3e635"] },
+    { title: "Nuvent", headline: "Event management software built under Varunya Technologies.", tags: "Product · In development", year: 2026, url: "#work", image: "/work/nuvent_thumbnail.jpg", video: "", colors: ["#140b1f", "#c084fc"] },
   ],
 
   /* ---------------- SERVICES (poster) ---------------- */
@@ -142,10 +143,10 @@ export const site = {
     kicker: "My impact",
     summary: "16+ builds · 8 industries",
     badges: [
+      { org: "Chief AI Officer · Sept 2026–now", text: "Colorbenz PrintSolution" },
       { org: "Founder & CTO · 2026–now", text: "Varunya Technologies, Surat" },
       { org: "AI/ML Engineer Intern · 2026", text: "ThinkNovus, Ahmedabad" },
       { org: "SDE Intern · 2025–26", text: "Bluestock Fintech, Pune" },
-      { org: "Certified", text: "IBM · DeepLearning.AI · Accenture" },
     ],
     stats: [
       { label: "Projects", value: "16+", caption: "Built" },

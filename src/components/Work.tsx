@@ -11,6 +11,15 @@ import { PixelField } from "./PixelField";
 
 type P = (typeof site.projects)[number];
 
+/** Scroll-through recording of a live site (scripts/record.mjs). Fades in over the screenshot once it plays. */
+function ShotVideo({ src, poster }: { src: string; poster: string }) {
+  const [playing, setPlaying] = useState(false);
+  return (
+    <video className={`mock-video${playing ? " is-playing" : ""}`} src={src} poster={poster} muted loop playsInline autoPlay preload="auto"
+      aria-hidden="true" onPlaying={() => setPlaying(true)} />
+  );
+}
+
 export function Mock({ p, sm = false }: { p: P; sm?: boolean }) {
   if (p.image) return <img className="mock-img" src={sm ? small(p.image) : p.image} alt={`${p.title} website`} loading="lazy" decoding="async" draggable={false} />;
   return (
@@ -44,6 +53,15 @@ export function Work() {
   const geo = useRef({ top: 0, h: 1, railTop: 0 });
   const tileState = useRef(new WeakMap<HTMLElement, { blur: string; dim: string }>());
   const cur = useRef(0);
+  // videos only load while the section is near the viewport, and never for reduced motion
+  const [videoOk, setVideoOk] = useState(false);
+  useEffect(() => {
+    const sec = secRef.current;
+    if (!sec || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(([e]) => setVideoOk(e.isIntersecting), { rootMargin: "50% 0px" });
+    io.observe(sec);
+    return () => io.disconnect();
+  }, []);
 
   useScrollFrame(f => {
     const sec = secRef.current!;
@@ -162,7 +180,10 @@ export function Work() {
             <div className="work__tilt" ref={tiltRef}>
               <div className="work__shots">
                 {P.map((x, i) => (
-                  <div key={i} className={`wshot${i === idx ? " is-on" : i === prevIdx ? " was-on" : ""}`}><Mock p={x} /></div>
+                  <div key={i} className={`wshot${i === idx ? " is-on" : i === prevIdx ? " was-on" : ""}`}>
+                    <Mock p={x} />
+                    {i === idx && videoOk && x.video && <ShotVideo src={x.video} poster={x.image} />}
+                  </div>
                 ))}
                 <div className="work__glare" />
               </div>

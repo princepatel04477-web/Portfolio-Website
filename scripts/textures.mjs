@@ -81,20 +81,65 @@ for (const f of fs.readdirSync("public/tex")) console.log(f, fs.statSync("public
 // ---- rocket (pre-rendered: detailed vector paths are slow to rasterize the first time) ----
 const css = fs.readFileSync("src/app/globals.css", "utf8");
 const ACCENT = (css.match(/--accent:\s*(#[0-9a-fA-F]{6})/) || [, "#670e10"])[1];
+const OUTLINE = "#16181d";
+// body silhouette, reused for the clip so shading never spills past the outline
+const HULL = "M100 14 C 136 44, 152 96, 152 150 L 150 296 Q 150 302, 144 302 L 56 302 Q 50 302, 50 296 L 48 150 C 48 96, 64 44, 100 14 Z";
+const rivets = (y, xs) => xs.map(x => `<circle cx="${x}" cy="${y}" r="1.8" fill="${OUTLINE}" opacity=".55"/>`).join("");
+const bolts = Array.from({ length: 8 }, (_, i) => {
+  const a = (i / 8) * Math.PI * 2;
+  return `<circle cx="${(100 + Math.cos(a) * 21).toFixed(1)}" cy="${(160 + Math.sin(a) * 21).toFixed(1)}" r="1.6" fill="${OUTLINE}" opacity=".7"/>`;
+}).join("");
 const body = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 420" width="400" height="840">
-  <defs><linearGradient id="b" x1="0" x2="1"><stop offset="0" stop-color="#9aa0a6"/><stop offset=".45" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9bec4"/></linearGradient></defs>
-  <path d="M100 18 C 150 70, 158 170, 150 300 L 50 300 C 42 170, 50 70, 100 18 Z" fill="url(#b)" stroke="#16181d" stroke-width="4"/>
-  <path d="M100 18 C 118 36, 130 56, 137 80 L 63 80 C 70 56, 82 36, 100 18 Z" fill="${ACCENT}" stroke="#16181d" stroke-width="4"/>
-  <circle cx="100" cy="150" r="27" fill="#16181d"/><circle cx="100" cy="150" r="19" fill="#2c3a4a" stroke="${ACCENT}" stroke-width="4"/><circle cx="93" cy="143" r="5" fill="#fff" opacity=".7"/>
-  <path d="M54 220 L 14 290 L 14 330 L 54 300 Z" fill="#16181d"/><path d="M146 220 L 186 290 L 186 330 L 146 300 Z" fill="#16181d"/>
-  <path d="M56 238 L 24 292 L 24 312 L 56 290 Z" fill="${ACCENT}"/><path d="M144 238 L 176 292 L 176 312 L 144 290 Z" fill="${ACCENT}"/>
-  <rect x="70" y="300" width="60" height="22" rx="4" fill="#16181d"/>
-  <path d="M100 196 L 100 296" stroke="#16181d" stroke-width="3" stroke-dasharray="6 6"/>
-  <circle cx="80" cy="96" r="3" fill="#16181d"/><circle cx="120" cy="96" r="3" fill="#16181d"/><circle cx="66" cy="250" r="3" fill="#16181d"/><circle cx="134" cy="250" r="3" fill="#16181d"/>
+  <defs>
+    <linearGradient id="metal" x1="0" x2="1"><stop offset="0" stop-color="#7d838b"/><stop offset=".18" stop-color="#c9ced4"/><stop offset=".42" stop-color="#f7f8fa"/><stop offset=".6" stop-color="#e3e6ea"/><stop offset=".85" stop-color="#a7adb4"/><stop offset="1" stop-color="#6f757d"/></linearGradient>
+    <linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity=".32"/><stop offset=".56" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+    <linearGradient id="finL" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+    <linearGradient id="finR" x1="1" x2="0"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity=".05"/></linearGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#9aa1a9"/><stop offset=".7" stop-color="#e9ecef"/><stop offset="1" stop-color="#5d636b"/></linearGradient>
+    <radialGradient id="glass" cx=".38" cy=".34" r=".8"><stop offset="0" stop-color="#5f84a8"/><stop offset=".55" stop-color="#23384f"/><stop offset="1" stop-color="#0b121b"/></radialGradient>
+    <linearGradient id="bell" x1="0" x2="1"><stop offset="0" stop-color="#1b1d21"/><stop offset=".4" stop-color="#5a5f67"/><stop offset=".6" stop-color="#3a3e45"/><stop offset="1" stop-color="#141519"/></linearGradient>
+    <clipPath id="hull"><path d="${HULL}"/></clipPath>
+  </defs>
+  <!-- swept side fins, behind the hull -->
+  <path d="M54 206 C 30 232, 18 266, 14 314 L 14 330 L 54 306 Z" fill="${ACCENT}" stroke="${OUTLINE}" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M54 206 C 30 232, 18 266, 14 314 L 14 330 L 54 306 Z" fill="url(#finL)"/>
+  <path d="M146 206 C 170 232, 182 266, 186 314 L 186 330 L 146 306 Z" fill="${ACCENT}" stroke="${OUTLINE}" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M146 206 C 170 232, 182 266, 186 314 L 186 330 L 146 306 Z" fill="url(#finR)"/>
+  <!-- engine bell -->
+  <path d="M80 300 L 120 300 L 127 322 L 73 322 Z" fill="url(#bell)" stroke="${OUTLINE}" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M77 314 L 123 314" stroke="#000" stroke-width="2" opacity=".35"/>
+  <!-- hull: metal, accent nose and band, then one shading pass over everything -->
+  <g clip-path="url(#hull)">
+    <rect x="40" y="0" width="120" height="310" fill="url(#metal)"/>
+    <rect x="40" y="0" width="120" height="92" fill="${ACCENT}"/>
+    <rect x="40" y="238" width="120" height="14" fill="${ACCENT}"/>
+    <rect x="40" y="0" width="120" height="310" fill="url(#shade)"/>
+    <path d="M40 92 L 160 92" stroke="${OUTLINE}" stroke-width="4"/>
+    <path d="M40 98 L 160 98" stroke="#fff" stroke-width="1.5" opacity=".5"/>
+    <path d="M40 206 L 160 206 M40 280 L 160 280" stroke="${OUTLINE}" stroke-width="1.6" opacity=".45"/>
+    <path d="M100 210 L 100 236 M100 254 L 100 278" stroke="${OUTLINE}" stroke-width="1.4" opacity=".35"/>
+    ${rivets(201, [60, 72, 84, 116, 128, 140])}${rivets(285, [60, 72, 84, 116, 128, 140])}${rivets(112, [70, 82, 118, 130])}
+    <path d="M70 40 C 66 70, 62 130, 64 290" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".28"/>
+  </g>
+  <path d="${HULL}" fill="none" stroke="${OUTLINE}" stroke-width="4" stroke-linejoin="round"/>
+  <!-- porthole: chrome ring, bolts, glass with reflections -->
+  <circle cx="100" cy="160" r="26" fill="${OUTLINE}"/>
+  <circle cx="100" cy="160" r="24" fill="url(#chrome)"/>
+  ${bolts}
+  <circle cx="100" cy="160" r="17" fill="url(#glass)" stroke="${OUTLINE}" stroke-width="2.5"/>
+  <path d="M88 154 A 13 13 0 0 1 103 146" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".75"/>
+  <circle cx="108" cy="168" r="2.5" fill="#fff" opacity=".35"/>
+  <!-- front fin, seen edge-on -->
+  <path d="M96 258 L 104 258 L 107 318 L 93 318 Z" fill="${ACCENT}" stroke="${OUTLINE}" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M100 262 L 100 314" stroke="#fff" stroke-width="1.5" opacity=".35"/>
 </svg>`;
 const flame = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="72 318 56 100" width="112" height="200">
-  <defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${ACCENT}"/><stop offset="1" stop-color="${ACCENT}" stop-opacity="0"/></linearGradient></defs>
-  <path d="M78 318 C 72 360, 92 400, 100 418 C 108 400, 128 360, 122 318 Z" fill="url(#f)"/>
+  <defs>
+    <linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".16" stop-color="#ffe7a3"/><stop offset=".38" stop-color="#ff9f45"/><stop offset=".66" stop-color="${ACCENT}" stop-opacity=".85"/><stop offset="1" stop-color="${ACCENT}" stop-opacity="0"/></linearGradient>
+    <linearGradient id="core" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff6d6"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></linearGradient>
+  </defs>
+  <path d="M75 318 C 70 356, 90 398, 100 418 C 110 398, 130 356, 125 318 Z" fill="url(#f)"/>
+  <path d="M86 318 C 84 344, 95 366, 100 382 C 105 366, 116 344, 114 318 Z" fill="url(#core)"/>
 </svg>`;
 {
   const art = await sharp(Buffer.from(body)).png().toBuffer();
