@@ -15,9 +15,9 @@ export const site = {
   location: "Surat, India",
   timeZone: "Asia/Kolkata",
   email: "princepatel01258@gmail.com",
-  bookingUrl: "mailto:princepatel01258@gmail.com?subject=Let's%20schedule%20a%20call", // swap for your Calendly link
+  bookingUrl: "#brief", // opens the form with a call request started; swap for your Calendly link
   cvUrl: "/cv.pdf",
-  formEndpoint: "", // optional Formspree/Getform URL. Empty = opens the visitor's mail app.
+  formEndpoint: "/api/contact", // worker/index.ts emails the brief to the address in wrangler.jsonc
   availability: "Available for Q1–Q2 engineering & client projects",
 
   // Cut-out portraits. Regenerate from assets/portrait-cutout.png with `npm run art`.

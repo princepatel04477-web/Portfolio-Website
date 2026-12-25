@@ -129,18 +129,29 @@ type Brief = { name: string; phone: string; email: string; location: string; bud
 const EMPTY: Brief = { name: "", phone: "", email: "", location: "", budget: "", message: "" };
 const KEYS = Object.keys(EMPTY) as (keyof Brief)[];
 
+const CALL = "I’d like to schedule a call. A good time for me is ";
+
 export function Contact() {
   const [b, setB] = useState<Brief>(EMPTY);
   const [err, setErr] = useState("");
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const trap = useRef<HTMLInputElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const filled = KEYS.filter(k => b[k].trim() !== "").length;
   const set = (k: keyof Brief) => (e: { target: { value: string } }) => setB(s => ({ ...s, [k]: e.target.value }));
 
   useEffect(() => {
     const onPick = (e: Event) => setB(s => ({ ...s, budget: (e as CustomEvent<string>).detail }));
+    // "Book a call" links start the message
+    const onCall = (e: MouseEvent) => {
+      if (!(e.target instanceof Element) || !e.target.closest("[data-call]")) return;
+      setSent(false);
+      setB(s => (s.message.trim() ? s : { ...s, message: CALL }));
+    };
     window.addEventListener("brief:pick", onPick);
-    return () => window.removeEventListener("brief:pick", onPick);
+    document.addEventListener("click", onCall);
+    return () => { window.removeEventListener("brief:pick", onPick); document.removeEventListener("click", onCall); };
   }, []);
   useLayoutEffect(() => {
     const el = title.current!;
@@ -155,20 +166,19 @@ export function Contact() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     if (!b.name.trim()) return setErr("Please add your name.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email.trim())) return setErr("Please add a valid email.");
     if (!b.message.trim()) return setErr("Please write a short message.");
     setErr("");
-    if (site.formEndpoint) {
-      try {
-        const res = await fetch(site.formEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(b) });
-        if (!res.ok) throw new Error(String(res.status));
-      } catch {
-        return setErr(`Something went wrong. Email me directly at ${site.email}.`);
-      }
-    } else {
-      const body = KEYS.map(k => `${k}: ${b[k]}`).join("\n");
-      window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(`New project brief from ${b.name}`)}&body=${encodeURIComponent(body)}`;
+    setBusy(true);
+    try {
+      const res = await fetch(site.formEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ ...b, website: trap.current?.value ?? "" }), signal: AbortSignal.timeout(20000) });
+      if (!res.ok) throw new Error(String(res.status));
+    } catch {
+      return setErr(`Your message was not sent. Please try again, or email ${site.email}.`);
+    } finally {
+      setBusy(false);
     }
     setSent(true);
   };
@@ -196,7 +206,7 @@ export function Contact() {
             </div>
             <figcaption className="label" data-rv="label" data-step="3"><span className="muted">Fig. 1 · {fullName}, {site.role}</span><a href={site.cvUrl} download>Download CV <Icon id="arrow" /></a></figcaption>
           </figure>
-          <form className="brief" noValidate onSubmit={submit}>
+          <form className="brief" id="brief" noValidate onSubmit={submit}>
             <div className="brief__head label"><p data-rv="label" data-step="3">The brief · six lines</p><p className="muted" data-rv="label" data-step="3"><span className="pixel">{pad(filled)}/06</span> filled</p></div>
             {line(1, "name", "Name", "text", "Your name", "name")}
             {line(2, "phone", "Phone", "tel", "Your phone", "tel")}
@@ -210,10 +220,11 @@ export function Contact() {
               <span className="line__n pixel">06</span><span className="line__l label">Message</span>
               <textarea name="message" rows={3} placeholder="Your message" value={b.message} onChange={set("message")} />
             </label>
+            <input ref={trap} className="sr-only" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
             <p className="brief__err label" role="alert">{err}</p>
-            <button className="big big--accent" type="submit" data-rv="cta" data-step="5"><span>Send the brief</span><Icon id="arrow" /></button>
-            <a className="big big--paper" href={site.bookingUrl} data-rv="cta" data-step="5"><span>Book a call</span><Icon id="arrow" /></a>
-            {sent && <div className="brief__done" role="status"><p className="label"><b>The brief · {pad(filled)}/06</b></p><p className="brief__thanks">Thank you!</p><p>{site.formEndpoint ? "Your message is on its way. I’ll get back to you by email." : "Your mail app has the brief ready. Press send there and I’ll get back to you."}</p><button type="button" className="label" onClick={() => { setSent(false); setB(EMPTY); }}>Write another</button></div>}
+            <button className="big big--accent" type="submit" aria-disabled={busy} data-rv="cta" data-step="5"><span>{busy ? "Sending…" : "Send the brief"}</span><Icon id="arrow" /></button>
+            <a className="big big--paper" href={site.bookingUrl} data-call data-rv="cta" data-step="5"><span>Book a call</span><Icon id="arrow" /></a>
+            {sent && <div className="brief__done" role="status"><p className="label"><b>The brief · {pad(filled)}/06</b></p><p className="brief__thanks">Thank you!</p><p>Your message is on its way. I’ll get back to you by email.</p><button type="button" className="label" onClick={() => { setSent(false); setB(EMPTY); }}>Write another</button></div>}
           </form>
         </div>
       </div>

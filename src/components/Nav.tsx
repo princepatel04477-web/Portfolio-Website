@@ -66,7 +66,7 @@ export function Nav() {
             <div className="nav__section"><div className="nav__section-name" key={`n${idx}`}>{sections[idx].name}</div></div>
           </div>
           <div className="nav__end">
-            <a className="nav__cta" href={site.bookingUrl}>Book a call</a>
+            <a className="nav__cta" href={site.bookingUrl} data-call>Book a call</a>
             <div className="nav__percent pixel" ref={pct}>000%</div>
             <button className="nav__burger" type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(o => !o)}>
               <span /><span />
@@ -90,7 +90,7 @@ export function Nav() {
         </ol>
         <div className="menu__foot">
           <p className="label"><span className="live-dot" />Available for projects · Let’s talk</p>
-          <a className="menu__cta serif" href={site.bookingUrl}>Book a call</a>
+          <a className="menu__cta serif" href={site.bookingUrl} data-call>Book a call</a>
           <ul className="menu__socials label">{site.socials.map(s => <li key={s.label}><a href={s.url} target="_blank" rel="noopener">{s.label}</a></li>)}</ul>
         </div>
       </div>
