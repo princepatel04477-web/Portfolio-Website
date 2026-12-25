@@ -1,206 +1,186 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
+/* eslint-disable @next/next/no-img-element */
 import gsap from "gsap";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
+import { RailScene } from "@/lib/railScene";
 import { absTop, progressAt, scrollToY, useScrollFrame } from "@/lib/scroll";
-import { canHover, clamp, lerp, pad, small } from "@/lib/utils";
+import { canHover, clamp, pad, prefersReducedMotion, small } from "@/lib/utils";
 import { Icon } from "./icons";
-import { PixelField } from "./PixelField";
+import { textWidth } from "./fit";
 
-type P = (typeof site.projects)[number];
+type Project = { title: string; headline: string; features?: string[]; tags: string; year: number; url: string; image: string; video: string; colors: string[] };
 
-/** Scroll-through recording of a live site (scripts/record.mjs). Fades in over the screenshot once it plays. */
+const PER_PROJECT = 172;
+
+/** Scroll recording of a live site (scripts/record.mjs); fades in over the screenshot once it plays. */
 function ShotVideo({ src, poster }: { src: string; poster: string }) {
-  const [playing, setPlaying] = useState(false);
-  return (
-    <video className={`mock-video${playing ? " is-playing" : ""}`} src={src} poster={poster} muted loop playsInline autoPlay preload="auto"
-      aria-hidden="true" onPlaying={() => setPlaying(true)} />
-  );
+  const [on, setOn] = useState(false);
+  return <video className={on ? "is-on" : ""} src={src} poster={poster} muted loop playsInline autoPlay preload="auto" aria-hidden="true" onPlaying={() => setOn(true)} />;
 }
 
-export function Mock({ p, sm = false }: { p: P; sm?: boolean }) {
-  if (p.image) return <img className="mock-img" src={sm ? small(p.image) : p.image} alt={`${p.title} website`} loading="lazy" decoding="async" draggable={false} />;
-  return (
-    <div className="mock" style={{ ["--c1" as string]: p.colors[0], ["--c2" as string]: p.colors[1] }}>
-      <div className="mock__nav"><span className="mock__brand">{p.title}</span><span>Home</span><span>About</span><span>Work</span><span className="mock__btn">Get in touch</span></div>
-      <p className="mock__h">{p.headline}</p>
-      <div className="mock__p"><i /><i /><i /></div>
-      <div className="mock__cta"><b>Explore</b><b>Book a call</b></div>
-      <div className="mock__art" />
-    </div>
-  );
-}
-
-/**
- * Selected work.
- * A tall sticky section: scroll progress picks the active project. The centre frame
- * wipes to the new screenshot and the title rolls. Two side rails act like the inside
- * of a drum: they glide so the active thumbnail lines up with the centre, and tiles bend,
- * grow, darken and blur the further they are from the middle.
- */
+/** Selected work: scroll picks the project, the frame wipes to it, the drum of tiles turns with it. */
 export function Work() {
-  const P = site.projects;
-  const N = P.length;
+  const P: Project[] = site.projects, N = P.length;
   const [idx, setIdx] = useState(0);
-  const [prevIdx, setPrevIdx] = useState(-1);
+  const [video, setVideo] = useState(-1);
+  const [near, setNear] = useState(false);
   const secRef = useRef<HTMLElement>(null);
-  const railRefs = useRef<HTMLDivElement[]>([]);
-  const frameRef = useRef<HTMLAnchorElement>(null);
-  const tiltRef = useRef<HTMLDivElement>(null);
-  const centers = useRef<number[]>([]);
-  const geo = useRef({ top: 0, h: 1, railTop: 0 });
-  const tileState = useRef(new WeakMap<HTMLElement, { blur: string; dim: string }>());
-  const cur = useRef(0);
-  // videos only load while the section is near the viewport, and never for reduced motion
-  const [videoOk, setVideoOk] = useState(false);
-  useEffect(() => {
-    const sec = secRef.current;
-    if (!sec || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const io = new IntersectionObserver(([e]) => setVideoOk(e.isIntersecting), { rootMargin: "50% 0px" });
-    io.observe(sec);
-    return () => io.disconnect();
-  }, []);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const shots = useRef<(HTMLDivElement | null)[]>([]);
+  const titleRef = useRef<HTMLDivElement>(null);
+  const live = useRef({ top: 0, h: 1, W: 1, H: 1, at: 0, y: 0, idx: 0, sized: false });
+  const shown = useRef(0);
+  const resizeScene = useRef<(() => void) | null>(null);
 
   useScrollFrame(f => {
-    const sec = secRef.current!;
+    const g = live.current, sec = secRef.current!;
     if (f.resized) {
-      sec.style.height = `${f.H + N * 0.5 * f.H}px`;
-      const inner = railRefs.current[0];
-      centers.current = inner ? [...inner.children].map(t => (t as HTMLElement).offsetTop + (t as HTMLElement).offsetHeight / 2) : [];
-      // rail-inner top relative to the sticky stage (offsets ignore transforms)
-      const rail = inner?.parentElement;
-      geo.current = { top: absTop(sec), h: sec.offsetHeight, railTop: rail ? rail.offsetTop + inner!.offsetTop : 0 };
+      sec.style.height = `${f.H + N * PER_PROJECT}px`;
+      Object.assign(g, { top: absTop(sec), h: sec.offsetHeight, W: f.W, H: f.H, sized: true });
+      resizeScene.current?.();
     }
-    const { top, h, railTop: railOff } = geo.current;
-    if (f.y + f.H < top || f.y > top + h) return;
-    const p = progressAt(f.y, top, h, f.H);
-    const fi = clamp(p * N, 0, N - 0.0001);
-    const i = Math.floor(fi);
-    if (i !== cur.current) { setPrevIdx(cur.current); cur.current = i; setIdx(i); }
-    if (f.W <= 1100 || !centers.current.length) return;
-
-    // sticky stage's top in the viewport, from cached geometry
-    const stageTop = top - f.y + clamp(f.y - top, 0, h - f.H);
-    const c = centers.current;
-    const k = clamp(fi - 0.5, 0, N - 1);
-    const k0 = Math.floor(k), k1 = Math.min(N - 1, k0 + 1);
-    const center = lerp(c[k0], c[k1], k - k0);
-    const enter = (clamp(1 - (top - f.y) / f.H) * clamp(p / 0.04 + 0.35)).toFixed(2);
-    const mid = f.H / 2 + 20;
-    const railTop = stageTop + railOff;
-    const ty = mid - railTop - center;
-    const states = tileState.current;
-
-    railRefs.current.forEach(inner => {
-      if (!inner) return;
-      inner.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
-      const rail = inner.parentElement!;
-      if (rail.style.opacity !== enter) rail.style.opacity = enter;
-      const tiles = inner.children;
-      for (let t = 0; t < tiles.length; t++) {
-        const el = tiles[t] as HTMLElement;
-        const cy = railTop + c[t] + ty;
-        if (cy < -400 || cy > f.H + 400) continue;
-        const d = clamp((cy - mid) / (f.H / 2), -1.5, 1.5);
-        const a = Math.abs(d);
-        // concave drum: outer edges come toward the viewer
-        // each tile carries its own perspective (no shared 3D context = cheap hit-testing and layer updates)
-        el.style.transform = `perspective(640px) rotateX(${(d * 44).toFixed(1)}deg) scale(${(1 + a * a * 0.32).toFixed(3)})`;
-        // blur and dim only change in steps, so they rarely trigger a re-raster
-        const blur = a > 0.6 ? (a > 1.05 ? "blur(3px)" : "blur(1.5px)") : "none";
-        const dim = (Math.round(Math.min(0.82, a * 0.75 + (t === i ? 0 : 0.18)) * 20) / 20).toFixed(2);
-        let s0 = states.get(el);
-        if (!s0) { s0 = { blur: "", dim: "" }; states.set(el, s0); }
-        if (s0.blur !== blur) { el.style.filter = blur; s0.blur = blur; }
-        if (s0.dim !== dim) { el.style.opacity = (1 - +dim * 0.85).toFixed(2); s0.dim = dim; }
-      }
-    });
+    g.y = f.y;
+    if (f.y + f.H < g.top || f.y > g.top + g.h) return;
+    g.at = clamp(progressAt(f.y, g.top, g.h, f.H) * N - 0.5, 0, N - 1);
+    const i = Math.round(g.at);
+    if (i !== g.idx) { g.idx = i; setIdx(i); }
   });
 
-  // centre frame tilts toward the pointer
+  // frame wipe + title roll
+  useLayoutEffect(() => {
+    const from = shown.current, title = titleRef.current!;
+    const box = title.clientWidth, name = P[idx].title.toUpperCase(), max = parseFloat(getComputedStyle(title).getPropertyValue("--max"));
+    const row = document.createElement("span");
+    row.className = "work__name";
+    row.style.fontSize = `${Math.min(max, box / textWidth(name)).toFixed(1)}px`;
+    [...name].forEach(c => { const s = document.createElement("span"); s.textContent = c === " " ? "\u00a0" : c; row.append(s); });
+    const old = [...title.children] as HTMLElement[];
+    title.append(row);
+    const still = prefersReducedMotion();
+    if (from === idx || still) {
+      old.forEach(o => o.remove());
+      shots.current.forEach((s, i) => { if (s) s.style.visibility = i === idx ? "visible" : "hidden"; });
+      shown.current = idx;
+      if (still) return;
+    } else {
+      const next = shots.current[idx]!, prev = shots.current[from]!, down = idx > from;
+      shots.current.forEach((s, i) => { if (s && i !== idx && i !== from) gsap.set(s, { visibility: "hidden", zIndex: 0 }); });
+      gsap.killTweensOf([next, prev, next.firstElementChild]);
+      gsap.set(prev, { visibility: "visible", zIndex: 1, clipPath: "inset(0% 0% 0% 0%)" });
+      gsap.set(next, { visibility: "visible", zIndex: 2 });
+      gsap.fromTo(next, { clipPath: down ? "inset(100% 0% 0% 0%)" : "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.75, ease: "power3.out", onComplete: () => { gsap.set(prev, { visibility: "hidden" }); } });
+      gsap.fromTo(next.firstElementChild, { scale: 1.12 }, { scale: 1, duration: 0.75, ease: "power3.out" });
+      old.forEach(o => { gsap.killTweensOf(o.children); gsap.to(o.children, { yPercent: -105, duration: 0.36, ease: "power2.inOut", stagger: { amount: 0.1 }, onComplete: () => o.remove() }); });
+      gsap.fromTo(row.children, { yPercent: 105 }, { yPercent: 0, duration: 0.6, ease: "power3.out", stagger: { amount: 0.2 }, delay: 0.18 });
+      shown.current = idx;
+    }
+    const id = setTimeout(() => setVideo(idx), 260);
+    return () => clearTimeout(id);
+  }, [idx, P]);
+
   useEffect(() => {
-    const frame = frameRef.current, tilt = tiltRef.current;
-    if (!frame || !tilt || !canHover()) return;
-    gsap.set(tilt, { transformPerspective: 1200 });
-    const rx = gsap.quickTo(tilt, "rotationX", { duration: 0.8, ease: "power3" });
-    const ry = gsap.quickTo(tilt, "rotationY", { duration: 0.8, ease: "power3" });
-    const move = (e: PointerEvent) => {
-      const r = frame.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      ry((x - 0.5) * 8);
-      rx(-(y - 0.5) * 6);
-      frame.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
-      frame.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
+    const refit = () => {
+      const title = titleRef.current!, row = title.lastElementChild as HTMLElement | null;
+      if (row) row.style.fontSize = `${Math.min(parseFloat(getComputedStyle(title).getPropertyValue("--max")), title.clientWidth / textWidth(P[live.current.idx].title.toUpperCase())).toFixed(1)}px`;
     };
-    const leave = () => { rx(0); ry(0); };
-    frame.addEventListener("pointermove", move);
-    frame.addEventListener("pointerleave", leave);
-    return () => { frame.removeEventListener("pointermove", move); frame.removeEventListener("pointerleave", leave); };
-  }, []);
+    document.fonts.ready.then(refit);
+    window.addEventListener("resize", refit);
+    return () => window.removeEventListener("resize", refit);
+  }, [P]);
 
-  const jump = (i: number) => {
-    const sec = secRef.current;
-    if (!sec) return;
-    const len = sec.offsetHeight - window.innerHeight;
-    const y = sec.offsetTop + ((i + 0.5) / N) * len;
-    scrollToY(y);
-  };
+  useEffect(() => {
+    const cv = canvasRef.current!, stage = stageRef.current!, sec = secRef.current!, hover = canHover(), still = prefersReducedMotion();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let scene: RailScene | null = null, raf = 0, visible = false, last = 0, at = -1, hot = -1, alive = true, loaded = false, skip = false;
+    try { scene = new RailScene(cv, P.map(p => small(p.image) ?? p.image), hover && !still); } catch { cv.classList.add("is-off"); }
+    resizeScene.current = () => {
+      const { W, H } = live.current;
+      if (W < 768) {
+        const w = Math.min(W * 0.46, 260);
+        scene?.resize(W, H, dpr, { horizontal: true, tile: [w, w / 1.6], pitch: w * 1.13, radius: W * 0.62, axes: [[W / 2, H * 0.81]] });
+      } else {
+        const w = Math.min(W * 0.1545, 300), col = (W - 2 * Math.min(32, W * 0.0225)) / 4;
+        scene?.resize(W, H, dpr, { horizontal: false, tile: [w, w / 1.6], pitch: (w / 1.6) * 1.2, radius: (H - 74) / 2, axes: [[W / 2 - 1.5 * col, H / 2], [W / 2 + 1.5 * col, H / 2]] });
+      }
+    };
+    if (live.current.sized) resizeScene.current();
+    const loop = (now: number) => {
+      raf = 0;
+      if (!visible || !scene) return;
+      raf = requestAnimationFrame(loop);
+      const g = live.current, dt = Math.min(0.05, (now - last) / 1000);
+      const settled = Math.abs(g.at - at) < 0.002;
+      if (!hover && settled && (skip = !skip)) return;
+      last = now;
+      at = at < 0 || still || settled ? g.at : at + (g.at - at) * (1 - Math.exp(-dt / 0.09));
+      scene.draw(still ? 0 : now / 1000, dt, at, g.idx, hot);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
+    });
+    const pre = new IntersectionObserver(([e]) => {
+      setNear(e.isIntersecting && !still);
+      if (e.isIntersecting && !loaded && scene) { loaded = true; scene.load(() => alive).catch(() => { loaded = false; }); }
+    }, { rootMargin: "120% 0px" });
+    io.observe(sec);
+    pre.observe(sec);
+    const local = (e: PointerEvent | MouseEvent): [number, number] => { const g = live.current; return [e.clientX, e.clientY - (clamp(g.y, g.top, g.top + g.h - g.H) - g.y)]; };
+    const move = (e: PointerEvent) => { const [x, y] = local(e); scene?.dots.point(x, y); hot = scene?.hit(x, y, at) ?? -1; stage.style.cursor = hot >= 0 ? "pointer" : ""; };
+    const leave = () => { hot = -1; scene?.dots.leave(); };
+    const click = (e: MouseEvent) => {
+      if ((e.target as HTMLElement).closest("a, button")) return;
+      const [x, y] = local(e), i = scene?.hit(x, y, at) ?? -1;
+      if (i >= 0) jump(i);
+    };
+    if (hover) { stage.addEventListener("pointermove", move, { passive: true }); stage.addEventListener("pointerleave", leave); }
+    stage.addEventListener("click", click);
+    return () => {
+      alive = false;
+      cancelAnimationFrame(raf); io.disconnect(); pre.disconnect();
+      resizeScene.current = null;
+      stage.removeEventListener("pointermove", move); stage.removeEventListener("pointerleave", leave); stage.removeEventListener("click", click);
+    };
+  }, [P]);
 
-  const rail = (k: number) => (
-    <div className={`work__rail work__rail--${k ? "right" : "left"}`} aria-hidden="true">
-      <div className="work__rail-inner" ref={el => { if (el) railRefs.current[k] = el; }}>
-        {P.map((p, i) => (
-          <button type="button" tabIndex={-1} className={`wtile${i === idx ? " is-active" : ""}`} key={i} onClick={() => jump(i)}>
-            <Mock p={p} sm />
-            <span className="wtile__no pixel">{pad(i + 1)}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-
-  const p = P[idx];
-  const live = p.url && !p.url.startsWith("#");
+  const jump = (i: number) => { const g = live.current; scrollToY(g.top + ((i + 0.5) / N) * (g.h - g.H)); };
+  const p = P[idx], open = !p.url.startsWith("#");
   return (
-    <section className="work" id="work" ref={secRef}>
-      <div className="work__stage">
-        <div className="dots" />
-        <PixelField spotlight={240} />
-        {rail(0)}
+    <section className="work" id="work" ref={secRef} data-scene="0.75">
+      <div className="work__stage" ref={stageRef}>
+        <canvas className="work__canvas" ref={canvasRef} aria-hidden="true" data-rv="fade" data-step="1" />
         <div className="work__center">
           <div className="work__head">
-            <h2 className="label"><Icon id="ast" className="ast ast--sm ast--spin" /> <span className="k">(03)</span> Selected work</h2>
-            <p className="work__count pixel"><b key={idx} className="flipin">{pad(idx + 1)}</b><span>/{pad(N)}</span></p>
+            <h2 className="label" data-rv="label"><Icon id="ast" className="ast" /><b>(03)</b> Selected work</h2>
+            <p className="work__count pixel" data-rv="label"><b>{pad(idx + 1)}</b>/{pad(N)}</p>
           </div>
-          <div className="work__ticks">{P.map((_, i) => <button type="button" key={i} className={i === idx ? "is-on" : i < idx ? "is-past" : ""} onClick={() => jump(i)} aria-label={`Project ${i + 1}: ${P[i].title}`} />)}</div>
-
-          <a className="work__frame" href={p.url} ref={frameRef} target={live ? "_blank" : undefined} rel={live ? "noopener" : undefined} aria-label={`View ${p.title}`}>
-            <div className="work__tilt" ref={tiltRef}>
-              <div className="work__shots">
-                {P.map((x, i) => (
-                  <div key={i} className={`wshot${i === idx ? " is-on" : i === prevIdx ? " was-on" : ""}`}>
-                    <Mock p={x} />
-                    {i === idx && videoOk && x.video && <ShotVideo src={x.video} poster={x.image} />}
-                  </div>
-                ))}
-                <div className="work__glare" />
+          <div className="work__ticks" data-rv="rule" data-step="1">
+            {P.map((x, i) => <button type="button" key={x.title} className={i === idx ? "is-on" : ""} onClick={() => jump(i)} aria-label={`Show ${x.title}`} />)}
+          </div>
+          <a className="work__frame" data-rv="media" data-step="2" href={p.url} target={open ? "_blank" : undefined} rel={open ? "noopener" : undefined} aria-label={`${p.title}: ${p.headline}`}>
+            {P.map((x, i) => (
+              <div className="shot" key={x.title} ref={el => { shots.current[i] = el; }}>
+                <div className="shot__in">
+                  <img src={x.image} alt="" loading="lazy" decoding="async" draggable={false} />
+                  {near && i === video && i === idx && x.video && <ShotVideo src={x.video} poster={x.image} />}
+                </div>
               </div>
-              <span className="corner corner--tl" /><span className="corner corner--tr" /><span className="corner corner--bl" /><span className="corner corner--br" />
-              <span className="work__view mono">{live ? "Visit live site" : "In development"} <Icon id="arrow" /></span>
-            </div>
+            ))}
+            <span className="corners" aria-hidden="true"><i /><i /><i /><i /></span>
+            <span className="work__tag label" aria-hidden="true">{open ? "Visit site" : "In development"} <Icon id="arrow" /></span>
           </a>
-
-          <div className="work__title" aria-live="polite">
-            <div className="work__reel" style={{ transform: `translateY(calc(${-idx} * var(--reel-h)))` }}>
-              {P.map((x, i) => <span key={i} className={i === idx ? "is-on" : ""}>{x.title}</span>)}
+          <div data-rv="flat" data-step="2"><div className="work__title" ref={titleRef} aria-hidden="true" /></div>
+          <div data-rv="text" data-step="3" aria-hidden="true">
+            <div className={`work__about${p.features ? " has-features" : ""}`} key={p.title}>
+              <p className="serif">{p.headline}</p>
+              {p.features && <ul className="label">{p.features.map(x => <li key={x}>{x}</li>)}</ul>}
             </div>
           </div>
-          <p className="work__desc" key={`d${idx}`}>{p.headline}</p>
-          <p className="work__meta mono" key={`m${idx}`}><span>{p.tags}</span><span className="work__dot" /><span>{p.year}</span></p>
+          <p className="sr-only" aria-live="polite">{p.title}. {p.headline} {p.features?.join(", ")} {p.tags}</p>
         </div>
-        {rail(1)}
       </div>
     </section>
   );

@@ -1,280 +1,132 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { fullName, initials, site } from "@/content/site";
-import { absTop, progressAt, useScrollFrame } from "@/lib/scroll";
-import { canHover, clamp, ease, easeOut, lerp, prefersReducedMotion, small } from "@/lib/utils";
-import { Icon } from "./icons";
-import { NavBar } from "./Nav";
-import { Photo } from "./Photo";
-import { PixelField } from "./PixelField";
-
-const ZOOM_END = 0.36;
-
-function Stack() {
-  return (
-    <div className="stack">
-      {site.heroStack.map((w, i) => {
-        const num = /^\d+$/.test(w);
-        return (
-          <span className={`stack__ln${num ? " stack__ln--num" : ""}`} key={i} style={{ ["--i" as string]: i }}>
-            <span className="stack__ghost">{w}</span>
-            <span className="stack__main">{w}</span>
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
-type Card = (typeof site.ringCards)[number];
-
 /* eslint-disable @next/next/no-img-element */
-function RingCard({ c }: { c: Card }) {
-  const tone = c.tone ?? "ink";
-  if (c.type === "work")
-    return (
-      <div className="rc rc--work">
-        <img className="rc__shot" src={small(c.image)} decoding="async" alt="" loading="eager" draggable={false} />
-        <span className="rc__chip">{c.kicker}</span>
-        <div className="rc__bar"><span className="rc__bar-t">{c.title}</span><span className="rc__bar-s">{c.sub}</span></div>
-      </div>
-    );
-  if (c.type === "photo")
-    return (
-      <div className={`rc rc--photo rc--${tone}`}>
-        <div className="rc__portrait tex-scratch">
-          <img src={small(c.image)} alt="" decoding="async" draggable={false} />
-        </div>
-        <div className="rc__text">
-          <span className="rc__kicker">{c.kicker}</span>
-          <span className="rc__title">{c.title}</span>
-          <span className="rc__sub">{c.sub}</span>
-        </div>
-      </div>
-    );
-  if (c.type === "stat")
-    return (
-      <div className={`rc rc--stat rc--${tone} tex-scratch`}>
-        <span className="rc__kicker">{c.kicker}</span>
-        <span className="rc__big pixel">{c.big}</span>
-        <span className="rc__title">{c.title}</span>
-        <span className="rc__sub">{c.sub}</span>
-      </div>
-    );
-  return (
-    <div className={`rc rc--text rc--${tone} tex-scratch`}>
-      <span className="rc__kicker">{c.kicker}</span>
-      <span className="rc__title">{c.title}</span>
-      <span className="rc__sub">{c.sub}</span>
-      <span className="rc__mono">{initials}</span>
-    </div>
-  );
-}
+import { useEffect, useRef } from "react";
+import { fullName, site } from "@/content/site";
+import { HeroScene } from "@/lib/heroScene";
+import { absTop, useScrollFrame } from "@/lib/scroll";
+import { canHover, clamp, prefersReducedMotion } from "@/lib/utils";
+import { fitAll } from "./fit";
 
-type Ghost = { g: HTMLElement; mw: number; gw: number; last: string; anim?: Animation };
+const Fit = ({ text, className = "" }: { text: string; className?: string }) => (
+  <span className={`fit ${className}`} data-fit={text}><span>{text}</span></span>
+);
 
-const GHOST_LOOP = 5200;
-
+/**
+ * The hero is a box seen from its open side. Scrolling flies the camera to the back
+ * wall (which holds the real nav, scaled down), then a ribbon of cards winds around the words.
+ */
 export function Room() {
   const roomRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
-  const camRef = useRef<HTMLDivElement>(null);
-  const insideRef = useRef<HTMLDivElement>(null);
-  const ringSceneRef = useRef<HTMLDivElement>(null);
-  const moverRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
-  const worldRef = useRef<HTMLDivElement>(null);
-  const hintRef = useRef<HTMLDivElement>(null);
-  const ghostsBack = useRef<Ghost[]>([]);
-  const ghostsIn = useRef<Ghost[]>([]);
-  const walls = useRef<HTMLElement[]>([]);
-  const geo = useRef({ top: 0, h: 1 });
-  const D = useRef(1300);
-  const st = useRef({ p: 0, arrived: false, ringBase: 0, idle: true, parked: false, camZ: 0, mx: 0, my: 0, last: { cam: "", fade: "", mover: "" } });
-
-  // camera = mouse-look tilt + scroll dolly, one composited transform
-  const writeCam = () => {
-    const S = st.current;
-    const tf = `rotateX(${(-S.my * 4).toFixed(2)}deg) rotateY(${(S.mx * 5).toFixed(2)}deg) translateZ(${S.camZ.toFixed(1)}px)`;
-    if (tf !== S.last.cam) { camRef.current!.style.transform = tf; S.last.cam = tf; }
-  };
-
-  const backActive = () => !st.current.arrived && st.current.p < 0.3;
-  const insideActive = () => st.current.arrived;
-
-  const measure = (W: number, H: number) => {
-    const root = document.documentElement;
-    const room = roomRef.current!;
-    const P = Math.max(W, H) * 0.72;
-    D.current = P * 1.3;
-    root.style.setProperty("--P", `${P}px`);
-    root.style.setProperty("--D", `${D.current}px`);
-    if (prefersReducedMotion()) room.style.height = `${H}px`;
-    geo.current = { top: absTop(room), h: room.offsetHeight };
-
-    // echo words: measure each line; the idle loop is a Web Animation with exact pixel
-    // keyframes so it runs on the compositor (no style recalc per frame)
-    const n = site.heroStack.length;
-    [...ghostsBack.current, ...ghostsIn.current].forEach(o => o.anim?.cancel());
-    const grab = (stack: Element | null, loop: boolean) => stack ? [...stack.querySelectorAll<HTMLElement>(".stack__ln")].map((ln, k) => {
-      const g = ln.querySelector<HTMLElement>(".stack__ghost")!;
-      const m = ln.querySelector<HTMLElement>(".stack__main")!;
-      const mw = m.offsetWidth, gw = g.offsetWidth;
-      const x0 = mw + 6, x1 = -gw - 6;
-      const o: Ghost = { g, mw, gw, last: "" };
-      g.style.transform = `translateX(${x1}px)`;
-      if (loop && !prefersReducedMotion()) {
-        const tx = (x: number, sc = 1) => `translateX(${x.toFixed(1)}px) scaleX(${sc})`;
-        o.anim = g.animate([
-          { offset: 0, transform: tx(x1 + gw * 0.95, 0.05), opacity: 0, easing: "cubic-bezier(.2,.7,.1,1)" },
-          { offset: 0.12, transform: tx(x1), opacity: 1, easing: "cubic-bezier(.65,0,.35,1)" },
-          { offset: 0.55, transform: tx(x0), opacity: 1, easing: "cubic-bezier(.2,.7,.1,1)" },
-          { offset: 0.72, transform: tx(x0, 0.05), opacity: 1 },
-          { offset: 0.82, transform: tx(x0, 0.05), opacity: 0 },
-          { offset: 1, transform: tx(x0, 0.05), opacity: 0 },
-        ], { duration: GHOST_LOOP, iterations: Infinity, delay: -((n - k) * 0.032) * GHOST_LOOP });
-        if (!st.current.idle) o.anim.pause();
-      }
-      return o;
-    }) : [];
-    ghostsBack.current = grab(room.querySelector(".wall--back .stack"), true);
-    ghostsIn.current = grab(room.querySelector(".room__inside .stack"), false);
-    walls.current = [...room.querySelectorAll<HTMLElement>(".wall--left, .wall--right, .wall--floor, .wall--ceiling")];
-
-    // ribbon of small cards with a thin gap between them
-    const cards = Math.max(site.ringCards.length, 3);
-    const cw = W < 760 ? W * 0.46 : clamp(W * 0.21, 210, 380);
-    const gap = Math.max(6, cw * 0.035);
-    const radius = (cw + gap) / (2 * Math.tan(Math.PI / cards));
-    const scene = ringSceneRef.current!;
-    scene.style.setProperty("--cw", `${cw}px`);
-    scene.style.setProperty("--ch", `${cw * 0.64}px`);
-    ringRef.current!.querySelectorAll<HTMLElement>(".ring__card").forEach((c, i) => {
-      c.style.transform = `rotateY(${(i * 360) / cards}deg) translateZ(${radius}px)`;
-    });
-  };
-
-  /* Echo words, scroll-driven: sweep right → left, then collapse into a bar.
-     (Before scrolling they loop with a CSS animation, no JS per frame.) */
-  const sweepGhosts = (list: Ghost[], p: number) => {
-    const g = clamp((p - 0.04) / 0.8);
-    for (const o of list) {
-      const x0 = o.mw + 6, x1 = -o.gw - 6;
-      let tf: string;
-      if (g < 0.6) tf = `translateX(${lerp(x0, x1, ease(g / 0.6)).toFixed(1)}px)`;
-      else {
-        const s = lerp(1, 0.05, easeOut((g - 0.6) / 0.4));
-        tf = `translateX(${(x1 + o.gw * (1 - s)).toFixed(1)}px) scaleX(${s.toFixed(3)})`; // collapse toward the word
-      }
-      if (tf !== o.last) { o.g.style.transform = tf; o.last = tf; }
-    }
-  };
+  const cubeRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const live = useRef({ y: 0, W: 1, H: 1, top: 0, zoom: 1, ring: 1, P: 1, depth: 1, s: 0.43, navH: 74, sized: false });
+  const resizeScene = useRef<(() => void) | null>(null);
+  const wake = useRef<(() => void) | null>(null);
 
   useScrollFrame(f => {
-    const room = roomRef.current!, cam = camRef.current!, inside = insideRef.current!;
-    if (f.resized) measure(f.W, f.H);
-    const body = document.body;
-    const S = st.current;
-    if (prefersReducedMotion()) { body.classList.add("nav-live"); return; }
-
-    const { top, h } = geo.current;
-    if (f.y > top + h) {
-      // hero is off-screen: park it in its final state once
-      if (!S.parked) {
-        S.parked = true; S.arrived = false;
-        body.classList.add("nav-live");
-        inside.classList.add("is-on");
-        cam.style.visibility = "hidden";
-      }
-      return;
+    const g = live.current, room = roomRef.current!;
+    g.y = f.y;
+    if (f.resized) {
+      const { W, H } = f, ratio = W / H, still = prefersReducedMotion();
+      g.W = W; g.H = H;
+      g.zoom = H * (ratio < 1 && W <= 680 ? 0.79 : 1.06);
+      g.ring = Math.max(1.9 * H, 1.2 * W);
+      g.s = W <= 767 ? 0.44 : ratio <= 0.84 ? 0.53 : 0.43;
+      g.P = Math.min(W, H) * 0.95;
+      g.depth = g.P * (1 / g.s - 1);
+      g.navH = document.getElementById("nav")?.offsetHeight ?? 74;
+      room.style.height = still ? `${H}px` : `${Math.round(H + g.zoom + g.ring)}px`;
+      g.top = absTop(room);
+      const st = sceneRef.current!.style;
+      st.perspective = `${g.P}px`;
+      st.setProperty("--depth", `${g.depth}px`);
+      st.setProperty("--u", `${Math.min(g.depth / 1133, H / 900)}px`);
+      st.setProperty("--uc", `${Math.min(W / 1600, g.depth / 1133)}px`);
+      g.sized = true;
+      fitAll(sceneRef.current!);
+      resizeScene.current?.();
     }
-    S.parked = false;
-    const p = progressAt(f.y, top, h, f.H);
-    S.p = p;
-
-    // idle CSS loop only at the very top; scrolling hands the echo words to JS
-    const idle = p < 0.002;
-    if (idle !== S.idle) {
-      S.idle = idle;
-      ghostsBack.current.forEach(o => {
-        if (!o.anim) return;
-        if (idle) { o.anim.play(); o.last = ""; } else o.anim.pause();
-      });
-      if (!idle) ghostsBack.current.forEach(o => o.anim?.cancel());
-    }
-
-    const z = ease(clamp(p / ZOOM_END));
-    const arrived = p >= ZOOM_END - 0.0005;
-    S.camZ = arrived ? D.current : z * D.current;
-    writeCam();
-    const fade = (1 - clamp((z - 0.84) / 0.15)).toFixed(3);
-    if (fade !== S.last.fade) { walls.current.forEach(w => { w.style.opacity = fade; }); S.last.fade = fade; }
-    cam.style.visibility = arrived ? "hidden" : "";
-    inside.classList.toggle("is-on", arrived);
-    body.classList.toggle("nav-live", arrived);
-    hintRef.current!.style.opacity = p < 0.015 ? "1" : "0";
-
-    if (!idle) sweepGhosts(arrived ? ghostsIn.current : ghostsBack.current, p);
-
-    // ring sweeps bottom-left → centre → top-right
-    const rp = clamp((p - ZOOM_END) / (1 - ZOOM_END));
-    const s = rp < 0.5 ? 0.5 - Math.pow((0.5 - rp) * 2, 1.7) / 2 : 0.5 + Math.pow((rp - 0.5) * 2, 1.7) / 2;
-    const mover = `translate3d(${lerp(-0.46 * f.W, 0.44 * f.W, s).toFixed(1)}px, ${lerp(0.62 * f.H, -0.5 * f.H, s).toFixed(1)}px, 0) rotateZ(-10deg) rotateX(-9deg)`;
-    if (mover !== S.last.mover) { moverRef.current!.style.transform = mover; S.last.mover = mover; }
-    S.ringBase = rp * 420;
-    S.arrived = arrived;
+    wake.current?.();
   });
 
-  /* Per-frame loop while the hero is on screen: mouse-look parallax and ring spin. */
   useEffect(() => {
-    const room = roomRef.current!;
-    const reduce = prefersReducedMotion();
-    const hover = canHover();
-    const m = { x: 0, y: 0, tx: 0, ty: 0 };
-    let raf = 0, visible = true, last = 0, drift = 0, lastWorld = "";
+    const nav = document.getElementById("nav"), body = document.body, canvas = canvasRef.current!, scene = sceneRef.current!, cube = cubeRef.current!;
+    const still = prefersReducedMotion(), hover = canHover();
+    let hero: HeroScene | null = null;
+    try { hero = new HeroScene(canvas, site.heroStack, site.ringCards, hover && !still); } catch { canvas.classList.add("is-off"); }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    resizeScene.current = () => { const g = live.current; hero?.resize(g.W, g.H, dpr, g.navH); };
+    if (live.current.sized) resizeScene.current();
 
-    const onMove = (e: PointerEvent) => {
-      m.tx = e.clientX / window.innerWidth - 0.5;
-      m.ty = e.clientY / window.innerHeight - 0.5;
-    };
-    const onLeave = () => { m.tx = 0; m.ty = 0; };
-    if (hover) {
-      window.addEventListener("pointermove", onMove, { passive: true });
-      document.addEventListener("pointerleave", onLeave);
+    let alive = true, raf = 0, last = 0, o = -1, ring = 0, mx = 0, my = 0, tx = 0, ty = 0, parked = false, skip = false;
+    if (hero && !still) {
+      const start = () => { hero.load(() => alive).catch(() => { /* the hero works without the ribbon */ }); };
+      if (document.readyState === "complete") start(); else window.addEventListener("load", start, { once: true });
     }
 
-    const loop = (t: number) => {
-      const dt = last ? Math.min(64, t - last) : 16;
-      last = t;
-      if (visible && !reduce) {
-        const { arrived, ringBase } = st.current;
-        if (hover) {
-          m.x += (m.tx - m.x) * 0.06;
-          m.y += (m.ty - m.y) * 0.06;
-          const S = st.current;
-          S.mx = m.x; S.my = m.y;
-          if (!arrived) writeCam();
-          else {
-            const world = `rotateX(${(-m.y * 5).toFixed(2)}deg) rotateY(${(m.x * 7).toFixed(2)}deg)`;
-            if (world !== lastWorld) { worldRef.current!.style.transform = world; lastWorld = world; }
-          }
-        }
-        if (arrived) {
-          drift += dt * 0.009;
-          ringRef.current!.style.transform = `rotateY(${-(ringBase + drift).toFixed(2)}deg) rotateX(${(m.y * -6).toFixed(2)}deg)`;
-        }
+    const dockNav = (a: number, ox: number, oy: number) => {
+      if (!nav) return;
+      const docked = a < 0.9995;
+      nav.style.transform = docked ? `translate(${(ox * (1 - a)).toFixed(2)}px, ${(oy * (1 - a)).toFixed(2)}px) scale(${a.toFixed(5)})` : "";
+      body.classList.toggle("nav-docked", docked);
+    };
+
+    const loop = (now: number) => {
+      raf = 0;
+      const g = live.current;
+      if (!g.sized) { raf = requestAnimationFrame(loop); return; }
+      if (g.y > g.top + g.zoom + g.ring + g.H) {
+        if (!parked) { parked = true; o = 1; ring = 1; dockNav(1, 0, 0); scene.style.visibility = "hidden"; }
+        return; // off-screen: sleep until the next scroll frame
       }
       raf = requestAnimationFrame(loop);
+      parked = false;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const to = still ? 1 : clamp((g.y - g.top) / g.zoom), tr = still ? 0 : clamp((g.y - g.top - g.zoom) / g.ring);
+      o = o < 0 || Math.abs(to - o) < 0.0004 ? to : o + (to - o) * (1 - Math.exp(-dt / 0.12));
+      ring += (tr - ring) * (1 - Math.exp(-dt / 0.11));
+      if (Math.abs(tr - ring) < 0.0002) ring = tr;
+      const k = 1 - Math.pow(1 - 0.085, dt * 60);
+      mx += (tx - mx) * k; my += (ty - my) * k;
+
+      const X = o * (0.88 + 0.12 * o), Q = clamp((o - 0.8) / 0.2);
+      const a = g.s + (1 - g.s) * (X + (1 - X) * Q * Q);
+      const ox = g.W * (0.5 + mx * 0.14), oy = g.H * (0.5 + my * 0.14);
+      const open = a < 0.9995;
+      scene.style.visibility = open ? "" : "hidden";
+      if (open) {
+        scene.style.perspectiveOrigin = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`;
+        cube.style.transform = `translateZ(${(g.depth - g.P * (1 / a - 1)).toFixed(2)}px)`;
+      }
+      dockNav(a, ox, oy);
+      if (!hero || (!hover && !open && ring === tr && (skip = !skip))) return;
+      hero.draw({ t: still ? 0.2 : now / 1000, dt, scale: open ? a : 1, origin: open ? [ox, oy] : [g.W / 2, g.H / 2], ring, mx, my });
     };
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { rootMargin: "50px" });
-    io.observe(room.querySelector(".room__stage")!);
-    raf = requestAnimationFrame(loop);
+    wake.current = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+    wake.current();
+
+    const onMove = (e: PointerEvent) => {
+      const g = live.current;
+      if (parked) return;
+      tx = clamp(e.clientX / g.W) - 0.5; ty = clamp(e.clientY / g.H) - 0.5;
+      const y = e.clientY - Math.min(0, g.top + g.zoom + g.ring - g.y);
+      const a = o >= 1 ? 1 : g.s + (1 - g.s) * Math.max(0, o), cx = g.W / 2, cy = g.H / 2;
+      hero?.dots.point(cx + (e.clientX - cx) / a, cy + (y - cy) / a);
+    };
+    const onLeave = () => { tx = 0; ty = 0; hero?.dots.leave(); };
+    if (hover && !still) {
+      window.addEventListener("pointermove", onMove, { passive: true });
+      document.documentElement.addEventListener("pointerleave", onLeave);
+    }
     return () => {
+      alive = false;
       cancelAnimationFrame(raf);
-      io.disconnect();
+      resizeScene.current = wake.current = null;
       window.removeEventListener("pointermove", onMove);
-      document.removeEventListener("pointerleave", onLeave);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
     };
   }, []);
 
@@ -282,77 +134,46 @@ export function Room() {
   return (
     <section className="room" id="home" ref={roomRef}>
       <h1 className="sr-only">{fullName} — {site.role}, working worldwide</h1>
-      <div className="room__stage">
+      <div className="room__stage" aria-hidden="true">
+        <canvas className="room__canvas" ref={canvasRef} />
         <div className="room__scene" ref={sceneRef}>
-          <div className="room__camera" ref={camRef}>
-            <div className="wall wall--back">
-              <div className="dots" />
-              <PixelField cell={8} radius={46} spotlight={230} isActive={backActive} />
-              <div className="back__nav"><NavBar clone /></div>
-              <div className="stack-wrap" aria-hidden="true"><Stack /></div>
-            </div>
-
-            <div className="wall wall--ceiling" aria-hidden="true">
-              <div className="ceil__near">
-                <span className="wall-tag wall-tag--tl">{site.logoText}</span>
-                <span className="wall-tag wall-tag--tr">{site.studio}</span>
-                <div className="ceil__name">{R.ceiling}</div>
+          <div className="room__cube" ref={cubeRef}>
+            <div className="wall wall--ceiling">
+              <div className="tile">
+                <span className="cap cap--l">{site.logoText}</span><span className="cap cap--r">{site.studio}</span>
+                <div className="ceil__name"><Fit text={R.ceiling} /></div>
               </div>
-              <div className="ceil__far tex-scratch">
-                <span className="wall-tag wall-tag--tl ink">Vol. 1</span>
-                <span className="wall-tag wall-tag--tr ink">{fullName.toUpperCase()}</span>
-                <div className="ceil__far-text">{R.ceilingFar}</div>
+              <div className="tile tile--accent">
+                <span className="cap cap--l">What</span><span className="cap cap--r">{fullName}</span>
+                <div className="ceil__what">{R.ceilingFar.map(t => <Fit key={t} text={t} />)}</div>
               </div>
             </div>
-
-            <div className="wall wall--floor" aria-hidden="true">
-              {R.floor.map((t, i) => <div className={`floor__band${i === 0 ? " tex-scratch" : ""}`} key={i}><span>{t}</span></div>)}
-            </div>
-
-            <div className="wall wall--left" aria-hidden="true">
-              <span className="wall-tag wall-tag--rot">(01) {site.logoText}</span>
-              <span className="wall-tag wall-tag--rot2">Worldwide</span>
-              <div className="left__words">{R.leftWall.map(t => <span key={t}>{t}</span>)}</div>
-            </div>
-
-            <div className="wall wall--right" aria-hidden="true">
-              {R.rightBadges.map((b, i) => (
-                <div className={`right__panel ${i ? "right__panel--accent tex-scratch" : "right__panel--ink"}`} key={i}>
-                  <span className="right__kicker">{b.kicker}</span>
-                  <span className="right__title">{b.title.split(" ").map((w, k) => <span key={k}>{w}</span>)}</span>
-                </div>
-              ))}
-              <div className="right__poster tex-paper">
-                <span className="wall-tag wall-tag--tl ink">{fullName.toUpperCase()}</span>
-                <span className="wall-tag wall-tag--tr ink">Ch. 01</span>
-                <div className="right__words">{R.rightPoster.map((t, i) => <span key={i}>{t}</span>)}</div>
-                <div className="right__photo"><Photo src={site.images.hero} /></div>
+            <div className="wall wall--left">
+              <div className="tile">
+                <span className="cap cap--l">(01) {site.firstName}</span><span className="cap cap--r">Worldwide</span>
+                <div className="left__words">{R.leftWall.map(t => <Fit key={t} text={t} />)}</div>
               </div>
+            </div>
+            <div className="wall wall--right">
+              <div className="right__stack">
+                {R.rightBadges.map((b, i) => (
+                  <div className={`tile badge${i ? " tile--accent" : ""}`} key={b.kicker}>
+                    <span className="cap badge__cap">{b.kicker}</span>
+                    <div className="badge__lines">{b.lines.map(l => <Fit key={l} text={l} />)}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="tile tile--paper poster">
+                <span className="cap cap--l">{fullName}</span><span className="cap cap--r">Ch. 01</span>
+                <img className="poster__me" src={site.images.print} alt="" draggable={false} />
+                <div className="poster__words">{R.rightPoster.map((t, i) => <Fit key={i} text={t} className={i === 1 ? "is-hot" : ""} />)}</div>
+              </div>
+            </div>
+            <div className="wall wall--floor">
+              {R.floor.map((t, i) => <div className={`band band--${i}`} key={t}><Fit text={t.toUpperCase()} /></div>)}
             </div>
           </div>
         </div>
-
-        <div className="room__inside" ref={insideRef} aria-hidden="true">
-          <div className="dots" />
-          <PixelField cell={8} radius={64} spotlight={260} isActive={insideActive} />
-          <div className="ring-scene" ref={ringSceneRef}>
-            <div className="ring-world" ref={worldRef}>
-              <div className="stack-wrap"><Stack /></div>
-              <div className="ring-mover" ref={moverRef}>
-                <div className="ring" ref={ringRef}>
-                  {site.ringCards.map((c, i) => (
-                    <div className="ring__card" key={i}>
-                      <div className="ring__face"><RingCard c={c} /></div>
-                      <div className="ring__face ring__face--back" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="room__hint mono" ref={hintRef}>Scroll to enter <Icon id="down" /></div>
       </div>
     </section>
   );

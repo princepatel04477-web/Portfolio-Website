@@ -3,95 +3,66 @@
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
 import { getLenis } from "@/lib/scroll";
-import { clamp, easeOut, pad, prefersReducedMotion, seeded } from "@/lib/utils";
+import { clamp, easeOut, pad, prefersReducedMotion } from "@/lib/utils";
 
-const COLS = 16;
-const ROWS = 10;
-const rnd = seeded(42);
-const CELLS = Array.from({ length: COLS * ROWS }, (_, i) => {
-  const cx = (i % COLS) - COLS / 2 + 0.5, cy = Math.floor(i / COLS) - ROWS / 2 + 0.5;
-  const dist = Math.hypot(cx / COLS, cy / ROWS);
-  return { out: Math.round(dist * 700 + rnd() * 380), blink: rnd() > 0.86, blinkDelay: Math.round(rnd() * 1200) };
-});
+const STOPS: [id: string, screens: number][] = [["testimonials", 0], ["testimonials", 0.8], ["credentials", -0.2], ["work", 0.1], ["services", 0], ["services", 0.9], ["process", 0.1], ["career", 0], ["career", 0.7], ["contact", 0], ["contact", 0.5], ["footer", 0]];
 
-/** Pixel preloader: a grid of squares that clears from the centre outwards. */
+/**
+ * Visits every section once while the loader covers the page, so the GPU has already
+ * compiled each effect before the visitor scrolls (otherwise the first scroll stutters).
+ */
+async function warmUp(alive: () => boolean, budget: number, onStep: (k: number) => void) {
+  const t0 = performance.now(), frame = () => new Promise<void>(r => { requestAnimationFrame(() => r()); });
+  for (let i = 0; i < STOPS.length && alive() && performance.now() - t0 < budget; i++) {
+    const el = document.getElementById(STOPS[i][0]);
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + STOPS[i][1] * window.innerHeight, behavior: "instant" });
+    for (let k = 0; k < 4; k++) await frame();
+    onStep((i + 1) / STOPS.length);
+  }
+  const target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  window.scrollTo({ top: target ? target.getBoundingClientRect().top + window.scrollY - 73 : 0, behavior: "instant" });
+  onStep(1);
+}
+
+/** 3 × 3 pixel loader with a live percentage; scroll stays locked until it leaves. */
 export function Preloader() {
   const [phase, setPhase] = useState<"in" | "out" | "gone">("in");
-  const countRef = useRef<HTMLSpanElement>(null);
-  const barRef = useRef<HTMLSpanElement>(null);
+  const count = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const root = document.documentElement;
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     if (!location.hash) window.scrollTo(0, 0);
     root.classList.add("is-loading");
-    const stopTimer = setTimeout(() => getLenis()?.stop(), 0);
-
-    const reduce = prefersReducedMotion();
-    const minTime = reduce ? 200 : 1600;
-    let ready = false;
-    const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+    const stop = setTimeout(() => getLenis()?.stop(), 0);
+    const min = prefersReducedMotion() ? 150 : 1500;
+    let warmed = 0, alive = true, ready = false, raf = 0, shown = 0, out: ReturnType<typeof setTimeout> | undefined;
     const loaded = document.readyState === "complete" ? Promise.resolve() : new Promise<void>(r => window.addEventListener("load", () => r(), { once: true }));
-    Promise.all([fontsReady, loaded]).then(() => { ready = true; });
-    const failsafe = setTimeout(() => { ready = true; }, 3500);
-
+    Promise.all([document.fonts?.ready, loaded]).then(() => warmUp(() => alive, 2600, k => { warmed = k; })).then(() => { ready = true; });
+    const failsafe = setTimeout(() => { ready = true; }, 7000);
     const t0 = performance.now();
-    let raf = 0, shown = 0, outTimer: ReturnType<typeof setTimeout> | undefined;
     const tick = (t: number) => {
-      const k = clamp((t - t0) / minTime);
-      const target = ready ? Math.round(easeOut(k) * 100) : Math.min(90, Math.round(easeOut(k) * 100));
+      const k = easeOut(clamp((t - t0) / min)) * 100, target = ready ? k : Math.min(30 + warmed * 65, k);
       shown += (target - shown) * 0.25;
-      const n = Math.min(100, Math.round(shown + (target === 100 ? 0.5 : 0)));
-      if (countRef.current) countRef.current.textContent = pad(n, 3);
-      if (barRef.current) barRef.current.style.transform = `scaleX(${n / 100})`;
-      if (n >= 100) {
-        setPhase("out");
-        root.classList.remove("is-loading");
-        root.classList.add("is-loaded");
-        getLenis()?.start();
-        outTimer = setTimeout(() => setPhase("gone"), 1500);
-        return;
-      }
-      raf = requestAnimationFrame(tick);
+      const n = Math.min(100, Math.round(shown + (target >= 100 ? 0.5 : 0)));
+      if (count.current) count.current.textContent = pad(n, 3);
+      if (n < 100) { raf = requestAnimationFrame(tick); return; }
+      setPhase("out");
+      root.classList.remove("is-loading");
+      root.classList.add("is-loaded");
+      window.dispatchEvent(new Event("site:loaded"));
+      getLenis()?.start();
+      out = setTimeout(() => setPhase("gone"), 850);
     };
     raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      clearTimeout(stopTimer);
-      clearTimeout(failsafe);
-      if (outTimer) clearTimeout(outTimer);
-    };
+    return () => { alive = false; cancelAnimationFrame(raf); clearTimeout(stop); clearTimeout(failsafe); clearTimeout(out); };
   }, []);
 
   if (phase === "gone") return null;
   return (
-    <div className={`loader${phase === "out" ? " is-out" : ""}`} aria-hidden="true">
-      <div className="loader__grid" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
-        {CELLS.map((c, i) => (
-          <i key={i} className={c.blink ? "is-blink" : undefined} style={{ transitionDelay: `${c.out}ms`, animationDelay: `${c.blinkDelay}ms` }} />
-        ))}
-      </div>
-      {/* GPU warm-up: every expensive effect used later, drawn once under the loader */}
-      <div className="gpu-warm" aria-hidden="true">
-        <img src="/work/sm/ste_thumbnail.jpg" alt="" style={{ filter: "blur(1.5px)" }} />
-        <img src="/work/sm/varunya_thumbnail.jpg" alt="" style={{ filter: "blur(3px)", transform: "perspective(640px) rotateX(30deg) scale(1.2)" }} />
-        <div className="gpu-warm__duo"><img src="/me-sm.jpg" alt="" /><i /></div>
-        <div className="gpu-warm__clip" />
-        <img src="/work/sm/manasvi_thumbnail.jpg" alt="" style={{ filter: "brightness(.45)", transform: "scale(.94) translateY(-3%)", clipPath: "inset(10% 0 0 0)" }} />
-        <img src="/work/sm/nifty-pulse.jpg" alt="" style={{ transform: "perspective(640px) rotateX(-40deg) scale(1.3)", opacity: 0.5 }} />
-        <div className="gpu-warm__text">HEAR IT FROM THEM ✱ WHAT MY CLIENTS SAY</div>
-      </div>
-      <div className="loader__ui">
-        <p className="loader__name mono">{site.firstName} {site.lastName} · {site.tagline}</p>
-        <p className="loader__count pixel"><span ref={countRef}>000</span>%</p>
-        <span className="loader__bar"><span ref={barRef} /></span>
-        <p className="loader__hint mono">Loading the room</p>
-      </div>
+    <div className={`loader${phase === "out" ? " is-out" : ""}`} role="status" aria-label="Loading">
+      <div className="loader__grid" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</div>
+      <p className="label" aria-hidden="true"><span ref={count}>000</span> / 100 — {site.firstName} {site.lastName}, loading</p>
     </div>
   );
-}
-
-/** Animated film grain over the whole page. */
-export function Grain() {
-  return <div className="grain" aria-hidden="true" />;
 }

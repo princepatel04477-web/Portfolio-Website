@@ -1,112 +1,47 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { sections, site } from "@/content/site";
+import { menu, sections, site } from "@/content/site";
 import { absTop, lockScroll, useScrollFrame } from "@/lib/scroll";
 import { clamp, pad } from "@/lib/utils";
 import { Icon } from "./icons";
-import { Scramble, useMagnetic } from "./fx";
 
-/** Nav markup. Rendered twice: the real fixed nav, and a clone on the hero's back wall. */
-export function NavBar({ clone = false, open = false, onBurger }: { clone?: boolean; open?: boolean; onBurger?: () => void }) {
-  const burger = useMagnetic<HTMLButtonElement>(0.25);
-  const tab = clone ? -1 : undefined;
-  return (
-    <header className={`nav${clone ? " nav--clone" : ""}`} id={clone ? undefined : "nav"} aria-hidden={clone || undefined}>
-      <div className="nav__bar">
-        <div className="nav__start">
-          <a className="nav__logo" href="#home" tabIndex={tab} aria-label="Home">
-            <span className="nav__logo-mark">{site.firstName[0]}</span>
-            <span className="nav__logo-word">{site.logoText}</span>
-          </a>
-          <div className="nav__meta">
-            <div>{site.studio}</div>
-            <div className="nav__meta-sub">{site.tagline}</div>
-          </div>
-        </div>
-        <div className="nav__now" aria-live={clone ? undefined : "polite"}>
-          <div className="nav__index pixel">01</div>
-          <div className="nav__count">/ {pad(sections.length)}</div>
-          <div className="nav__section"><div className="nav__section-name">Home</div></div>
-        </div>
-        <div className="nav__end">
-          <a className="nav__cta" href={site.bookingUrl} tabIndex={tab}><Scramble text="Book a call" /></a>
-          <div className="nav__percent pixel">000%</div>
-          <button
-            ref={clone ? undefined : burger}
-            className="nav__burger"
-            type="button"
-            tabIndex={tab}
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={clone ? undefined : open}
-            aria-controls={clone ? undefined : "menu"}
-            onClick={onBurger}
-          >
-            <span className="nav__burger-line" /><span className="nav__burger-line" />
-          </button>
-        </div>
-      </div>
-      <div className="nav__ruler"><div className="nav__fill" /></div>
-    </header>
-  );
-}
-
-type NavEls = { fill: HTMLElement; pct: HTMLElement; idx: HTMLElement; name: HTMLElement }[];
+const NAV_LINE = 74;
 
 export function Nav() {
   const [open, setOpen] = useState(false);
-  const els = useRef<NavEls>([]);
-  const cur = useRef(-1);
+  const [idx, setIdx] = useState(0);
+  const cur = useRef(0);
+  const fill = useRef<HTMLDivElement>(null);
+  const pct = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-
-  const collect = () => {
-    els.current = [...document.querySelectorAll<HTMLElement>(".nav")].map(n => ({
-      fill: n.querySelector(".nav__fill")!,
-      pct: n.querySelector(".nav__percent")!,
-      idx: n.querySelector(".nav__index")!,
-      name: n.querySelector(".nav__section-name")!,
-    }));
-  };
-
   const geo = useRef({ tops: [] as number[], max: 0 });
-  const lastPct = useRef("");
+  const last = useRef("");
 
   useScrollFrame(f => {
-    if (f.resized || els.current.length < 2) {
-      collect();
-      // geometry read only on resize (no layout reads during scroll)
+    if (f.resized) {
       geo.current.tops = sections.map(s => { const el = document.getElementById(s.id); return el ? absTop(el) : 0; });
       geo.current.max = document.documentElement.scrollHeight - f.H;
     }
-    const max = geo.current.max;
+    const { tops, max } = geo.current;
     const p = max > 0 ? clamp(f.y / max) : 0;
+    fill.current!.style.transform = `scaleX(${p.toFixed(4)})`;
     const text = `${pad(Math.round(p * 100), 3)}%`;
-    const clip = `inset(0 ${(100 - p * 100).toFixed(1)}% 0 0)`;
-    els.current.forEach(n => {
-      n.fill.style.clipPath = clip;
-      if (text !== lastPct.current) n.pct.textContent = text;
-    });
-    lastPct.current = text;
-    let idx = 0;
-    geo.current.tops.forEach((top, i) => { if (top - f.y <= f.H * 0.45) idx = i; });
-    if (max > 0 && f.y >= max - 4) idx = sections.length - 1;
-    if (idx !== cur.current) {
-      cur.current = idx;
-      els.current.forEach(n => {
-        n.idx.textContent = pad(idx + 1);
-        n.name.textContent = sections[idx].name;
-        for (const el of [n.idx, n.name]) { el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); }
-      });
-      menuRef.current?.querySelectorAll("a.menu__link").forEach((a, i) => a.classList.toggle("is-current", i === idx));
-    }
+    if (text !== last.current) { pct.current!.textContent = text; last.current = text; }
+    let i = 0;
+    tops.forEach((top, k) => { if (top - f.y <= f.H * 0.5) i = k; });
+    if (max > 0 && f.y >= max - 4) i = sections.length - 1;
+    if (i !== cur.current) { cur.current = i; setIdx(i); }
   });
 
   useEffect(() => {
     document.body.classList.toggle("menu-open", open);
     lockScroll(open);
-    const menu = menuRef.current;
-    if (menu) menu.inert = !open;
-    if (open) setTimeout(() => menu?.querySelector<HTMLElement>("a")?.focus(), 350);
+    const el = menuRef.current;
+    if (el) el.inert = !open;
+    if (!open) return;
+    const id = setTimeout(() => el?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true }), 350);
+    return () => clearTimeout(id);
   }, [open]);
 
   useEffect(() => {
@@ -119,29 +54,44 @@ export function Nav() {
 
   return (
     <>
-      <NavBar open={open} onBurger={() => setOpen(o => !o)} />
-      <div className="menu" id="menu" ref={menuRef} aria-hidden={!open} data-lenis-prevent>
-        <div className="menu__inner">
-          <p className="menu__title label">Index <span className="muted">· jump to a section</span></p>
-          <ol className="menu__list">
-            {sections.map((s, i) => (
-              <li key={s.id} style={{ transitionDelay: `${open ? 120 + i * 45 : 0}ms` }}>
-                <a className="menu__link" href={`#${s.id}`}>
-                  <span className="menu__i">{pad(i + 1)}</span>
-                  <span className="menu__name"><span className="menu__name-a">{s.name}</span><span className="menu__name-b" aria-hidden="true">{s.name}</span></span>
-                  <Icon id="arrow" />
-                </a>
-              </li>
-            ))}
-          </ol>
-          <div className="menu__side">
-            <a className="menu__cta" href={site.bookingUrl}><Scramble text="Book a call" /> <Icon id="arrow" /></a>
-            <a className="menu__mail mono" href={`mailto:${site.email}`}><Scramble text={site.email} /></a>
-            <ul className="menu__socials mono">
-              {site.socials.map(s => <li key={s.label}><a href={s.url} target="_blank" rel="noopener"><Scramble text={s.label} /></a></li>)}
-            </ul>
-            <div className="menu__pixels" aria-hidden="true">{Array.from({ length: 48 }, (_, i) => <i key={i} style={{ animationDelay: `${(i * 137) % 1900}ms` }} />)}</div>
+      <header className="nav" id="nav" data-height={NAV_LINE}>
+        <div className="nav__bar">
+          <div className="nav__start">
+            <a className="nav__logo" href="#home" aria-label={`${site.firstName} ${site.lastName}, home`}><span>{site.logoText}</span></a>
+            <div className="nav__meta"><div>{site.studio}</div><div className="muted">{site.tagline}</div></div>
           </div>
+          <div className="nav__now">
+            <div className="nav__index pixel" key={`i${idx}`}>{pad(idx + 1)}</div>
+            <div className="nav__count">/ {pad(sections.length)}</div>
+            <div className="nav__section"><div className="nav__section-name" key={`n${idx}`}>{sections[idx].name}</div></div>
+          </div>
+          <div className="nav__end">
+            <a className="nav__cta" href={site.bookingUrl}>Book a call</a>
+            <div className="nav__percent pixel" ref={pct}>000%</div>
+            <button className="nav__burger" type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(o => !o)}>
+              <span /><span />
+            </button>
+          </div>
+        </div>
+        <div className="nav__ruler"><div className="nav__fill" ref={fill} /><div className="nav__ticks" /></div>
+      </header>
+      <div className="menu" id="menu" ref={menuRef} aria-hidden={!open} data-lenis-prevent>
+        <ol className="menu__list">
+          {menu.map((m, i) => (
+            <li key={m.id} style={{ ["--i" as string]: i }}>
+              <a className="menu__link" href={`#${m.id}`}>
+                <span className="menu__i">{pad(i + 1)}</span>
+                <span className="menu__word"><span>{m.name}</span></span>
+                <span className="menu__meta">{m.meta}</span>
+                <Icon id="right" className="menu__arrow" />
+              </a>
+            </li>
+          ))}
+        </ol>
+        <div className="menu__foot">
+          <p className="label"><span className="live-dot" />Available for projects · Let’s talk</p>
+          <a className="menu__cta serif" href={site.bookingUrl}>Book a call</a>
+          <ul className="menu__socials label">{site.socials.map(s => <li key={s.label}><a href={s.url} target="_blank" rel="noopener">{s.label}</a></li>)}</ul>
         </div>
       </div>
     </>

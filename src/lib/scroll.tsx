@@ -89,6 +89,18 @@ export function ScrollEngine() {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
 
+    // sections settle after fonts, fitted type and the loader: re-measure whenever the page height changes
+    let pageH = 0, settle: ReturnType<typeof setTimeout> | undefined;
+    const grow = new ResizeObserver(() => {
+      clearTimeout(settle);
+      settle = setTimeout(() => {
+        const h = root.scrollHeight;
+        if (Math.abs(h - pageH) < 2) return;
+        pageH = h; resized = true; dirty = true;
+      }, 120);
+    });
+    grow.observe(document.body);
+
     let raf = 0;
     let followUp = false;
     const loop = (t: number) => {
@@ -127,7 +139,7 @@ export function ScrollEngine() {
     window.addEventListener("load", measure);
 
     return () => {
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(raf); clearTimeout(settle); grow.disconnect();
       lenis?.destroy();
       lenis = null;
       window.removeEventListener("scroll", onScroll);

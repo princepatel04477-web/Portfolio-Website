@@ -1,7 +1,9 @@
 import { Nav } from "@/components/Nav";
 import { Perf } from "@/components/Perf";
 import { Room } from "@/components/Room";
-import { Career, Contact, Footer, Process, Services } from "@/components/Sections";
+import { Process } from "@/components/Process";
+import { Reveals } from "@/components/Reveals";
+import { Career, Contact, Footer, Services } from "@/components/Sections";
 import { Credentials, Testimonials } from "@/components/Testimonials";
 import { Work } from "@/components/Work";
 
@@ -20,6 +22,7 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
+      <Reveals />
       <Perf />
     </>
   );

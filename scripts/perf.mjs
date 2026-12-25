@@ -16,7 +16,8 @@ const cdp = await page.context().newCDPSession(page);
 await cdp.send("Performance.enable");
 
 await page.goto(URL, { waitUntil: "load" });
-await page.waitForTimeout(4500); // preloader
+await page.waitForFunction(() => document.documentElement.classList.contains("is-loaded")); // preloader
+await page.waitForTimeout(1200);
 
 const gpu = await page.evaluate(() => {
   const gl = document.createElement("canvas").getContext("webgl");

@@ -20,51 +20,33 @@ export const site = {
   formEndpoint: "", // optional Formspree/Getform URL. Empty = opens the visitor's mail app.
   availability: "Available for Q1–Q2 engineering & client projects",
 
-  images: {
-    hero: "/me-md.jpg",
-    pricing: "/me-md.jpg",
-    process: "/me-md.jpg",
-    recognition: "/me-md.jpg",
-    contact: "/me.jpg",
-  },
+  // Cut-out portraits. Regenerate from assets/portrait-cutout.png with `npm run art`.
+  images: { print: "/art/me-print.webp", sticker: "/art/me-sticker.webp", stickerSmall: "/art/me-sticker-sm.webp" },
 
   /* ---------------- HERO ROOM ---------------- */
   heroStack: ["Prince", "Patel", "AI", "engineer", "and", "founder", "since", "20", "23", "designing", "a", "n", "d", "building", "products", "that", "perform"],
   room: {
     ceiling: "PRINCE PATEL",
-    ceilingFar: "AI + DESIGN + DEVELOPMENT",
+    ceilingFar: ["AI + DESIGN", "DEVELOPMENT"],
     leftWall: ["AI", "STUDIO"],
     rightBadges: [
-      { kicker: "Founder", title: "Varunya Technologies" },
-      { kicker: "Available", title: "Q1–Q2 projects" },
+      { kicker: "Founder", lines: ["VARUNYA", "TECHNOLOGIES"] },
+      { kicker: "Available", lines: ["Q1–Q2", "PROJECTS"] },
     ],
     rightPoster: ["YOU", "YES", "YOU"],
     floor: ["Never gonna ship a slow site", "Never gonna let you down", "Never gonna miss deadlines", "Never gonna leave you guessing"],
   },
-  // Cards on the spinning ribbon in the hero. type: photo | work | stat | text
-  ringCards: [
-    { type: "photo", kicker: "Founder · Varunya", title: "Prince Patel", sub: "AI engineer · designer · developer", image: "/me.jpg", tone: "accent" },
-    { type: "work", kicker: "Featured · 2026", title: "STE 2026", sub: "179 exhibitors onboarded", image: "/work/ste_thumbnail.jpg" },
-    { type: "stat", kicker: "Since 2023", big: "16+", title: "Projects built", sub: "Across 8 industries", tone: "accent" },
-    { type: "work", kicker: "E-commerce", title: "Manasvi Fashion", sub: "Next.js · Supabase", image: "/work/manasvi_thumbnail.jpg" },
-    { type: "text", kicker: "Founder since 2023", title: "Thoughtful products. Built to perform.", sub: "Varunya Technologies · Surat", tone: "ink" },
-    { type: "work", kicker: "Fintech · AI", title: "NiftyPulse", sub: "Live indices & LLM insights", image: "/work/nifty-pulse.jpg" },
-    { type: "photo", kicker: "Available", title: "Open for work", sub: "Q1–Q2 client projects", image: "/me.jpg", tone: "paper" },
-    { type: "work", kicker: "Agency", title: "Varunya", sub: "AI & digital studio", image: "/work/varunya_thumbnail.jpg" },
-    { type: "stat", kicker: "In production", big: "10+", title: "Live websites", sub: "Vercel · Cloudflare", tone: "ink" },
-    { type: "work", kicker: "B2B export", title: "Shiveshwar Textiles", sub: "Surat → Europe", image: "/work/shivehswar_textiles.jpg" },
-    { type: "text", kicker: "AI / ML", title: "LLMs, pipelines & automation", sub: "Python · Ollama · Fine-tuning", tone: "accent" },
-    { type: "work", kicker: "AI & automation", title: "Civara Jewels", sub: "150+ CAD AI photoshoots", image: "/work/civara_thumbnail.jpg" },
-  ],
+  // Cards on the ribbon that winds around the hero words. Edit their design in scripts/cards.mjs, then `npm run cards`.
+  ringCards: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `/art/cards/${n}.webp`),
 
   /* ---------------- TESTIMONIALS ---------------- */
   testimonialsMarquee: ["Hear it from them", "What my clients say about me"],
   testimonials: [
-    { name: "Bharat Haryani", role: "Client", company: "STE 2026", rating: 5, link: "https://stesurat.com", photo: "",
+    { name: "Bharat Haryani", role: "Client", company: "STE 2026", rating: 5, link: "https://stesurat.com", image: "/work/shots/bw/ste.webp",
       quote: "Prince designed and engineered a flawless digital experience for the Surat Textile Exhibition. The interactive exhibitor showcase, dynamic registration flows, and premium visual identity elevated our event presence. His attention to performance is unmatched." },
-    { name: "Rahul Navapara", role: "Client", company: "Manasvi Fashion", rating: 5, link: "https://manasvifashionsurat.com/", photo: "",
+    { name: "Rahul Navapara", role: "Client", company: "Manasvi Fashion", rating: 5, link: "https://manasvifashionsurat.com/", image: "/work/shots/bw/manasvi.webp",
       quote: "The e-commerce platform developed for Manasvi Fashion Surat has completely transformed our business operations. Prince created a highly responsive, mobile-first experience with a sleek admin dashboard and seamless product catalog. Recommended!" },
-    { name: "Parth Mangukiya", role: "Client", company: "Shiveshwar Textiles", rating: 5, link: "https://www.shiveshwartextiles.com/", photo: "",
+    { name: "Parth Mangukiya", role: "Client", company: "Shiveshwar Textiles", rating: 5, link: "https://www.shiveshwartextiles.com/", image: "/work/shots/bw/shivehswar_textiles.webp",
       quote: "We needed a corporate website that communicates trust and showcases our manufacturing scale globally. Prince built a modern, highly optimized product showcase for Shiveshwar Textiles. Outstanding design quality and speed of execution." },
   ],
   notesTitle: "In my own words",
@@ -89,22 +71,22 @@ export const site = {
   },
 
   /* ---------------- WORK ----------------
-     video: scroll-through recording shown in the centre frame (node scripts/record.mjs <slug>).
+     video: scroll-through recording shown in the centre frame (node scripts/record.mjs <slug>),
+     image: its still (npm run shots).
      Leave "" to show the screenshot only. */
   projects: [
-    { title: "STE 2026", headline: "Website, exhibitor portal and back-office tooling for a 179-exhibitor textile trade show.", tags: "Client website · Next.js · GSAP", year: 2026, url: "https://stesurat.com", image: "/work/ste_thumbnail.jpg", video: "/work/video/ste.mp4", colors: ["#1a1408", "#d9a441"] },
-    { title: "Trivoxa Group", headline: "Corporate site for an import/export group, built around a morphing 3D object.", tags: "Client website · Three.js", year: 2026, url: "https://trivoxagroup.com/", image: "/work/trivoxa_thumbnail.jpg", video: "/work/video/trivoxa.mp4", colors: ["#0b1020", "#7aa2ff"] },
-    { title: "Civara Jewels", headline: "Luxury jewellery storefront with an in-house admin and a 150+ CAD AI photoshoot pipeline.", tags: "AI & automation · Next.js", year: 2026, url: "https://civara-jewels.vercel.app", image: "/work/civara_thumbnail.jpg", video: "/work/video/civara.mp4", colors: ["#1a1020", "#e2b4ff"] },
-    { title: "NiftyPulse", headline: "Indian stock-market analytics with live indices, heatmaps and dual LLM insights.", tags: "Fintech · FastAPI · Supabase", year: 2026, url: "https://root-six-gamma.vercel.app", image: "/work/nifty-pulse.jpg", video: "/work/video/nifty-pulse.mp4", colors: ["#081018", "#22d3ee"] },
-    { title: "Varunya", headline: "My AI and digital agency: website, Void Obsidian brand system and content engine.", tags: "Agency · React · GSAP", year: 2026, url: "https://varunyatechnologies.com/", image: "/work/varunya_thumbnail.jpg", video: "/work/video/varunya.mp4", colors: ["#0a0a0c", "#c5a880"] },
-    { title: "Manasvi Fashion", headline: "An e-commerce store for Indian ethnic wear with boutique motion and admin.", tags: "E-commerce · Next.js · Supabase", year: 2026, url: "https://manasvifashionsurat.com/", image: "/work/manasvi_thumbnail.jpg", video: "/work/video/manasvi.mp4", colors: ["#2a0a14", "#f472b6"] },
-    { title: "Shiveshwar", headline: "A B2B export site presenting a Surat fabric manufacturer to European buyers.", tags: "Client website · GSAP", year: 2026, url: "https://www.shiveshwartextiles.com/", image: "/work/shivehswar_textiles.jpg", video: "/work/video/shivehswar_textiles.mp4", colors: ["#0f1a12", "#86efac"] },
-    { title: "Maa Sheetla", headline: "A dual-brand textile site on a custom image system and zero-cost form backend.", tags: "Client website · Vanilla JS", year: 2026, url: "https://sunrisefabtex.com/", image: "/work/sunrise_thumbnail.jpg", video: "/work/video/sunrise.mp4", colors: ["#1f1405", "#fbbf24"] },
-    { title: "Aurelia", headline: "A cinematic, 3D-driven concept for a luxury jewellery store.", tags: "Concept · Three.js · R3F", year: 2026, url: "https://aurelia-sandy-five.vercel.app", image: "/work/aurelia_thumbnail.jpg", video: "/work/video/aurelia.mp4", colors: ["#140f05", "#facc15"] },
+    { title: "STE 2026", headline: "Website, exhibitor portal and back-office tooling for a 179-exhibitor textile trade show.", tags: "Client website · Next.js · GSAP", year: 2026, url: "https://stesurat.com", image: "/work/shots/ste.webp", video: "/work/video/ste.mp4", colors: ["#1a1408", "#d9a441"] },
+    { title: "Trivoxa Group", headline: "Corporate site for an import/export group, built around a morphing 3D object.", tags: "Client website · Three.js", year: 2026, url: "https://trivoxagroup.com/", image: "/work/shots/trivoxa.webp", video: "/work/video/trivoxa.mp4", colors: ["#0b1020", "#7aa2ff"] },
+    { title: "DharmaShree Group", headline: "Freight and logistics website for a Surat transporter with 78 hubs across India.", features: ["Shipment tracking by LR number", "Interactive hub map", "Three-step quote desk", "Truck-attachment applications"], tags: "Client website · Next.js", year: 2026, url: "https://dharmashreegroup.com/", image: "/work/shots/dharmashree.webp", video: "/work/video/dharmashree.mp4", colors: ["#0f2f66", "#f5a623"] },
+    { title: "Civara Jewels", headline: "Luxury jewellery storefront with an in-house admin and a 150+ CAD AI photoshoot pipeline.", tags: "AI & automation · Next.js", year: 2026, url: "https://civara-jewels.vercel.app", image: "/work/shots/civara.webp", video: "/work/video/civara.mp4", colors: ["#1a1020", "#e2b4ff"] },
+    { title: "NiftyPulse", headline: "Indian stock-market analytics with live indices, heatmaps and dual LLM insights.", tags: "Fintech · FastAPI · Supabase", year: 2026, url: "https://root-six-gamma.vercel.app", image: "/work/shots/nifty-pulse.webp", video: "/work/video/nifty-pulse.mp4", colors: ["#081018", "#22d3ee"] },
+    { title: "Varunya", headline: "My AI and digital agency: website, Void Obsidian brand system and content engine.", tags: "Agency · React · GSAP", year: 2026, url: "https://varunyatechnologies.com/", image: "/work/shots/varunya.webp", video: "/work/video/varunya.mp4", colors: ["#0a0a0c", "#c5a880"] },
+    { title: "Manasvi Fashion", headline: "An e-commerce store for Indian ethnic wear with boutique motion and admin.", tags: "E-commerce · Next.js · Supabase", year: 2026, url: "https://manasvifashionsurat.com/", image: "/work/shots/manasvi.webp", video: "/work/video/manasvi.mp4", colors: ["#2a0a14", "#f472b6"] },
+    { title: "Shiveshwar", headline: "A B2B export site presenting a Surat fabric manufacturer to European buyers.", tags: "Client website · GSAP", year: 2026, url: "https://www.shiveshwartextiles.com/", image: "/work/shots/shivehswar_textiles.webp", video: "/work/video/shivehswar_textiles.mp4", colors: ["#0f1a12", "#86efac"] },
+    { title: "Maa Sheetla", headline: "A dual-brand textile site on a custom image system and zero-cost form backend.", tags: "Client website · Vanilla JS", year: 2026, url: "https://sunrisefabtex.com/", image: "/work/shots/sunrise.webp", video: "/work/video/sunrise.mp4", colors: ["#1f1405", "#fbbf24"] },
+    { title: "Conception", headline: "A fine-jewellery house in Surat, told through a scroll-driven 3D film of one ring.", features: ["3D ring film", "Diamond cuts you can drag", "One ring, four metals", "Viewing & commission requests"], tags: "Jewellery · Next.js · Three.js", year: 2026, url: "https://conception.conception-surat.workers.dev/", image: "/work/shots/conception.webp", video: "/work/video/conception.mp4", colors: ["#2b1118", "#d9b36a"] },
     { title: "CafeOS", headline: "Multi-tenant QR ordering for cafés, with panels for platform, owners and staff.", tags: "Product · In development", year: 2026, url: "#work", image: "/work/cafeos_thumbnail.jpg", video: "", colors: ["#1a0f08", "#fb923c"] },
-    { title: "School Store", headline: "A school-uniform store with a native Android app and size recommendations.", tags: "Product · In development", year: 2026, url: "#work", image: "/work/schoolstore_thumbnail.jpg", video: "", colors: ["#0b1324", "#818cf8"] },
-    { title: "Sift", headline: "Files by Google, rebuilt for the modern Windows desktop.", tags: "Desktop app · In development", year: 2026, url: "#work", image: "/work/sift_thumbnail.jpg", video: "", colors: ["#0d1117", "#a3e635"] },
-    { title: "Nuvent", headline: "Event management software built under Varunya Technologies.", tags: "Product · In development", year: 2026, url: "#work", image: "/work/nuvent_thumbnail.jpg", video: "", colors: ["#140b1f", "#c084fc"] },
+    { title: "School Store", headline: "An online school-uniform store that delivers each school’s list to the parent’s door.", features: ["Find your school by state & city", "English, Hindi & Gujarati", "7-day size exchange", "Home or school pickup"], tags: "E-commerce · Web & Android", year: 2026, url: "https://school-store-live.colorbenz.workers.dev/", image: "/work/shots/schoolstore.webp", video: "/work/video/schoolstore.mp4", colors: ["#124a33", "#f2a65a"] },
   ],
 
   /* ---------------- SERVICES (poster) ---------------- */
@@ -172,6 +154,15 @@ export const site = {
   ],
   footerMarquee: ["PRINCE PATEL", "LET'S BUILD SOMETHING"],
 };
+
+/* Full-screen menu */
+export const menu = [
+  { id: "testimonials", name: "Testimonials", meta: `${site.testimonials.length} client stories` },
+  { id: "work", name: "Work", meta: `${site.projects.length} projects` },
+  { id: "services", name: "Services", meta: "Web + AI" },
+  { id: "career", name: "Career", meta: "Since 2023" },
+  { id: "contact", name: "Contact", meta: "Let’s talk" },
+] as const;
 
 /* Page sections, in order — drives the nav counter, menu and footer links */
 export const sections = [

@@ -13,8 +13,8 @@ export function seeded(seed: number) {
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Small (720px) variant of a project image, for thumbnails, rails and the hero ribbon. */
+/** Small (720px) variant of a project image, for thumbnails and rails. */
 export const small = (src?: string) =>
-  src ? src.replace(/^\/work\/([^/]+)\.(jpg|png|svg)$/, "/work/sm/$1.jpg").replace(/^\/me(-md)?\.jpg$/, "/me-sm.jpg") : src;
+  src ? src.replace(/^\/work\/([^/]+)\.(jpg|png|svg)$/, "/work/sm/$1.jpg").replace(/^\/work\/shots\/([^/]+)$/, "/work/shots/sm/$1") : src;
 
 export const canHover = () => typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
