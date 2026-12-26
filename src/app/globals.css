@@ -422,11 +422,18 @@ input, textarea { font: inherit; color: inherit; }
 .work__name { position: absolute; left: 0; right: 0; top: 0; display: block; height: 124px; line-height: 124px; font-family: var(--font-display); font-weight: 600; text-align: center; white-space: nowrap; }
 .work__name span { display: inline-block; }
 .work__about { position: absolute; left: -4%; right: -4%; top: calc(50% + min(45.5vw, 78vh, 900px) / 3.2 + 130px); text-align: center; animation: about .7s .25s var(--ease) both; }
+.work__owner { font-size: 11px; line-height: 14px; margin-bottom: 7px; }
 .work__about .serif { font-size: clamp(16px, 1.4vw, 23px); line-height: 1.2; }
 .work__about ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 0; margin-top: 10px; font-size: 10px; color: var(--muted); }
 .work__about li:not(:last-child)::after { content: "*"; margin-inline: 9px; color: var(--accent-hi); }
 @keyframes about { from { opacity: 0; transform: translateY(12px); } }
-@media (max-height: 820px) and (min-width: 768px) { .work__about { top: calc(50% + min(45.5vw, 78vh, 900px) / 3.2 + 116px); } .work__about ul { margin-top: 6px; } }
+@media (max-height: 820px) and (min-width: 768px) {
+  .work__title { --max: 84px; top: calc(50% + min(45.5vw, 78vh, 900px) / 3.2 - 12px); }
+  .work__about { top: calc(50% + min(45.5vw, 78vh, 900px) / 3.2 + 98px); }
+  .work__owner { margin-bottom: 4px; }
+  .work__about ul { margin-top: 6px; }
+}
+@media (max-height: 700px) and (min-width: 768px) { .work__about.has-features .serif { display: none; } }
 @media (max-width: 767px) {
   .work__stage { --cw: calc(100vw - 32px); --ct: 30.4%; }
   .work__center { width: var(--cw); }
@@ -436,14 +443,17 @@ input, textarea { font: inherit; color: inherit; }
   .work__title { --max: 50px; top: calc(var(--ct) + var(--cw) / 1.6 + 4px); height: 66px; }
   .work__name { height: 66px; line-height: 66px; }
   .work__about { left: 0; right: 0; top: calc(var(--ct) + var(--cw) / 1.6 + 70px); }
+  .work__owner { font-size: 10px; line-height: 13px; margin-bottom: 3px; }
   .work__about .serif { font-size: 15px; line-height: 17px; }
   .work__about.has-features .serif { display: none; }
   .work__about ul { margin: 0; font-size: 9px; line-height: 13px; }
   .work__about li:not(:last-child)::after { margin-inline: 6px; }
 }
 
+@media (max-width: 380px) { .work__stage { --ct: 26.8%; } }
+
 /* short phones and small windows: keep the title clear of the tile drum */
-@media (max-width: 767px) and (min-aspect-ratio: 52/100) { .work__stage { --ct: 124px; --cw: min(100vw - 32px, 129.6vh - 512px); } }
+@media (max-width: 767px) and (min-aspect-ratio: 52/100) { .work__stage { --ct: 124px; --cw: min(100vw - 32px, 129.6vh - 538px); } }
 
 /* ==========================================================================
    SERVICES (fight poster)

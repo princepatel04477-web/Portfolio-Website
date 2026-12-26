@@ -10,7 +10,7 @@ import { canHover, clamp, pad, prefersReducedMotion, small } from "@/lib/utils";
 import { Icon } from "./icons";
 import { textWidth } from "./fit";
 
-type Project = { title: string; headline: string; features?: string[]; tags: string; year: number; url: string; image: string; video: string; colors: string[] };
+type Project = { title: string; owner?: string; headline: string; features?: string[]; tags: string; year: number; url: string; image: string; video: string; colors: string[] };
 
 const PER_PROJECT = 172;
 
@@ -175,11 +175,12 @@ export function Work() {
           <div data-rv="flat" data-step="2"><div className="work__title" ref={titleRef} aria-hidden="true" /></div>
           <div data-rv="text" data-step="3" aria-hidden="true">
             <div className={`work__about${p.features ? " has-features" : ""}`} key={p.title}>
+              {p.owner && <p className="work__owner label"><span className="muted">Owner</span> {p.owner}</p>}
               <p className="serif">{p.headline}</p>
               {p.features && <ul className="label">{p.features.map(x => <li key={x}>{x}</li>)}</ul>}
             </div>
           </div>
-          <p className="sr-only" aria-live="polite">{p.title}. {p.headline} {p.features?.join(", ")} {p.tags}</p>
+          <p className="sr-only" aria-live="polite">{p.title}. {p.owner && `Owner: ${p.owner}. `}{p.headline} {p.features?.join(", ")} {p.tags}</p>
         </div>
       </div>
     </section>
