@@ -288,7 +288,9 @@ input, textarea { font: inherit; color: inherit; }
 .notes figcaption { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 12px; }
 
 .rail { margin-top: 62px; }
-.rail__track { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+.rail__track { display: grid; grid-template-columns: repeat(12, 1fr); gap: 28px 16px; margin-top: 16px; }
+.vcard { grid-column: span 3; }
+.vcard:nth-child(-n + 3) { grid-column: span 4; }
 .vcard { padding-bottom: 14px; border-bottom: 1px solid var(--rule-strong); }
 .vcard__media { position: relative; display: block; width: 100%; aspect-ratio: 310 / 174; overflow: hidden; }
 .vcard__media .cover { transition: transform .9s var(--ease); }
@@ -300,6 +302,10 @@ input, textarea { font: inherit; color: inherit; }
 .vcard .label { color: var(--paper); font-size: 10px; }
 .vcard .label svg { display: inline-block; width: 9px; height: 9px; vertical-align: 0; }
 
+@media (max-width: 1365px) {
+  .vcard__play { left: auto; right: 8px; bottom: 8px; width: 32px; height: 32px; }
+  .vcard__play svg { width: 14px; height: 14px; }
+}
 @media (max-width: 1023px) {
   .tst { grid-template-columns: 300fr 560fr; gap: 28px; }
   .tst__cols, .trow { grid-template-columns: 34px 1fr 46px 36px; gap: 12px; }

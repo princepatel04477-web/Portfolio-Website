@@ -20,7 +20,7 @@ function Cover({ t, wide = false }: { t: Item; wide?: boolean }) {
       <img className="cover__palm" src="/art/palm.webp" alt="" loading="lazy" decoding="async" />
       <span className="cover__print"><img src={t.image} alt="" loading="lazy" decoding="async" /></span>
       <span className="cover__type">
-        <span className="cover__kicker">Client story</span>
+        <span className="cover__kicker">{t.quote ? "Client story" : "Client project"}</span>
         <span className="cover__title" style={{ fontSize: `${size.toFixed(2)}cqw` }}>{lines.map(l => <span key={l}>{l}</span>)}</span>
         <span className="cover__name">{t.name}</span>
       </span>
@@ -74,7 +74,7 @@ export function Testimonials() {
             <p className="label muted">Now cued</p>
             <h3><RollText text={t.name} /></h3>
             <p className="label muted"><RollText text={t.role} /></p>
-            <p className="serif"><RollText text={`${t.company} · Client story`} /></p>
+            <p className="serif"><RollText text={`${t.company} · ${t.quote ? "Client story" : "Client project"}`} /></p>
           </div>
           <div className="tst__transport" data-rv="cta" data-step="3">
             <button className="round" type="button" onClick={() => step(-1)} aria-label="Previous testimonial"><Icon id="prev" /></button>
@@ -93,7 +93,7 @@ export function Testimonials() {
                   <span className="trow__no pixel">{pad(i + 1)}</span>
                   <button className="trow__name" type="button" onClick={() => setIdx(i)}>{x.name}</button>
                   <span className="trow__co label">{x.company}</span>
-                  <Stars n={x.rating} />
+                  {x.rating ? <Stars n={x.rating} /> : <span className="stars" aria-hidden="true">—</span>}
                   <button className="round trow__play" type="button" onClick={() => { setIdx(i); setPlaying(true); }} aria-label={`Play from ${x.name}`}><Icon id="play" /></button>
                   <a className="trow__link" href={x.link} target="_blank" rel="noopener" aria-label={`Visit ${x.company}`}><Icon id="arrow" /></a>
                 </div>
@@ -102,7 +102,7 @@ export function Testimonials() {
           </ol>
           <div className="notes" data-scene="0.85">
             <p className="label notes__h" data-rv="label">Liner notes <span className="muted">· in their words</span></p>
-            {T.map(x => (
+            {T.filter(x => x.quote).map(x => (
               <figure key={x.name} data-rv="item" data-step="1">
                 <blockquote className="serif">“{x.quote}”</blockquote>
                 <figcaption className="label muted">{x.name} · {x.company} <Stars n={x.rating} /></figcaption>
@@ -117,7 +117,7 @@ export function Testimonials() {
       </div>
 
       <div className="container rail" data-scene="0.85">
-        <p className="label" data-rv="label">On record · {N} client stories</p>
+        <p className="label" data-rv="label">On record · {N} clients</p>
         <div className="rail__track">
           {T.map((x, i) => (
             <article className="vcard" key={x.name} data-rv="item" data-step="1">

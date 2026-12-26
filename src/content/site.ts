@@ -48,6 +48,11 @@ export const site = {
       quote: "The e-commerce platform developed for Manasvi Fashion Surat has completely transformed our business operations. Prince created a highly responsive, mobile-first experience with a sleek admin dashboard and seamless product catalog. Recommended!" },
     { name: "Parth Mangukiya", role: "Client", company: "Shiveshwar Textiles", rating: 5, link: "https://www.shiveshwartextiles.com/", image: "/work/shots/bw/shivehswar_textiles.webp",
       quote: "We needed a corporate website that communicates trust and showcases our manufacturing scale globally. Prince built a modern, highly optimized product showcase for Shiveshwar Textiles. Outstanding design quality and speed of execution." },
+    // no quote or rating yet: add `rating` and `quote` once the client has sent a review
+    { name: "Vikas Pandey", role: "Owner", company: "DharmaShree Group", link: "https://dharmashreegroup.com/", image: "/work/shots/bw/dharmashree.webp" },
+    { name: "Jayesh Vaghela", role: "Owner", company: "School Store", link: "https://school-store-live.colorbenz.workers.dev/", image: "/work/shots/bw/schoolstore.webp" },
+    { name: "Ayush Kanani", role: "Owner", company: "Conception", link: "https://conception.conception-surat.workers.dev/", image: "/work/shots/bw/conception.webp" },
+    { name: "Aditya Kanodia", role: "Owner", company: "Maa Sheetla", link: "https://sunrisefabtex.com/", image: "/work/shots/bw/sunrise.webp" },
   ],
   notesTitle: "In my own words",
   notes: [
@@ -157,7 +162,7 @@ export const site = {
 
 /* Full-screen menu */
 export const menu = [
-  { id: "testimonials", name: "Testimonials", meta: `${site.testimonials.length} client stories` },
+  { id: "testimonials", name: "Testimonials", meta: `${site.testimonials.length} clients` },
   { id: "work", name: "Work", meta: `${site.projects.length} projects` },
   { id: "services", name: "Services", meta: "Web + AI" },
   { id: "career", name: "Career", meta: "Since 2023" },
